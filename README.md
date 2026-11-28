@@ -12,7 +12,11 @@ Twelve chapters combine accessible explanations, mathematical foundations and pr
 
 **[Download the English textbook (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/AI-From-Token-to-Insight-EN.pdf)**
 
-The accompanying notebooks and installation instructions are being prepared for publication.
+### Python experiments and installation
+
+- [English Jupyter notebooks](notebooks/en/)
+- [English installation guide – Windows and Linux](installation/README-en.md)
+- [Download the complete project (ZIP)](https://github.com/ai-and-human/AI-From-Token-to-Insight/archive/refs/heads/main.zip)
 
 ## Deutsch
 
@@ -22,7 +26,11 @@ Zwölf Kapitel verbinden verständliche Erklärungen, mathematische Grundlagen u
 
 **[Deutsche Ausgabe herunterladen (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/KI-vom-Token-zur-Erkenntnis-DE.pdf)**
 
-Die begleitenden Notebooks und Installationsanleitungen werden für die Veröffentlichung vorbereitet.
+### Python-Experimente und Installation
+
+- [Deutsche Jupyter-Notebooks](notebooks/de/)
+- [Deutsche Installationsanleitung – Windows und Linux](installation/README.md)
+- [Vollständiges Projekt herunterladen (ZIP)](https://github.com/ai-and-human/AI-From-Token-to-Insight/archive/refs/heads/main.zip)
 
 ## Guiding principle / Leitgedanke
 
@@ -39,5 +47,7 @@ Die begleitenden Notebooks und Installationsanleitungen werden für die Veröffe
 ## License / Lizenz
 
 [Creative Commons CC BY-NC-SA 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+[License / Lizenz](LICENSE.md)
 
 Separate license terms may apply to program code and third-party materials. / Für Programmcode und fremde Materialien können gesonderte Lizenzbedingungen gelten.
