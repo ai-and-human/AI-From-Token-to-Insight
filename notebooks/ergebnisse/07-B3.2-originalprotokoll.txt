@@ -1,0 +1,398 @@
+Runde 1: web_suche({'suchbegriff': 'Gottfried Benn Gedicht Astern'})
+[
+  {
+    "titel": "Gottfried Benn",
+    "url": "https://de.wikipedia.org/wiki/Gottfried_Benn",
+    "auszug": "Gottfried Benn (* 2. Mai 1886 in Mansfeld bei Putlitz, Prignitz; † 7. Juli 1956 in Berlin) war ein deutscher Dichter, Essayist und Arzt. Er wuchs als Sohn"
+  },
+  {
+    "titel": "Statische Gedichte",
+    "url": "https://de.wikipedia.org/wiki/Statische_Gedichte",
+    "auszug": "Statische Gedichte ist ein Gedichtband von Gottfried Benn aus dem Jahre 1948. Das Werk entstand überwiegend 1937 bis 1947 und erschien 1948 im Arche Verlag"
+  },
+  {
+    "titel": "Astern",
+    "url": "https://de.wikipedia.org/wiki/Astern",
+    "auszug": "Die Astern (Aster) sind eine Pflanzengattung innerhalb der Familie der Korbblütler (Asteraceae). Die etwa 152 Arten der Gattung Aster s. str. sind in"
+  },
+  {
+    "titel": "Stefan George",
+    "url": "https://de.wikipedia.org/wiki/Stefan_George",
+    "auszug": "München 1988, ISBN 3-7844-1559-8, S. 252. Gottfried Benn, Rede auf Stefan George (1934), in: Gottfried Benn, Gesammelte Werke, Bd. 1, Klett-Cotta, Stuttgart"
+  },
+  {
+    "titel": "Der Kanon",
+    "url": "https://de.wikipedia.org/wiki/Der_Kanon",
+    "auszug": "In der Strafkolonie; Ein Hungerkünstler Gottfried Benn: Gedichte Georg Heym: Gedichte Georg Trakl: Gedichte Kurt Tucholsky: Feuilletons Joseph Roth:"
+  }
+]
+
+Runde 1: wissenschaft_suche({'suchbegriff': 'Gottfried Benn Gedicht Astern Entstehung Erstveröffentlichung'})
+[
+  {
+    "titel": "„Vermuten“ und „Gewißheit“. Gottfried Benns Gedicht ›Astern‹ im zeit- und poetologiegeschichtlichen Kontext",
+    "autoren": [
+      "Selbmann"
+    ],
+    "jahr": 2012,
+    "doi": "10.1553/spk41_2s233",
+    "url": "https://doi.org/10.1553/spk41_2s233",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Dichten in der Wehrmacht. Gottfried Benns Gedicht Monolog (1941) im zeitgenössischen Kontext",
+    "autoren": [
+      "Dyck"
+    ],
+    "jahr": 2011,
+    "doi": "10.1515/9783110272598.59",
+    "url": "https://doi.org/10.1515/9783110272598.59",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Gottfried Benn im „Rosen“-Dickicht. Über das im Briefwechsel mit F. W. Oelze am häufigsten erwähnte Gedicht",
+    "autoren": [
+      "Kraft"
+    ],
+    "jahr": 2019,
+    "doi": "10.1515/9783110638905-012",
+    "url": "https://doi.org/10.1515/9783110638905-012",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Der expressionistische Gottfried Benn: Lyrische Subjektivität als geformte »Entformung«",
+    "autoren": [
+      "Gnüg"
+    ],
+    "jahr": 1983,
+    "doi": "10.1007/978-3-476-03180-8_11",
+    "url": "https://doi.org/10.1007/978-3-476-03180-8_11",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "„Eine Urschicht stieg herauf, berauscht, an Bildern reich und panisch“. Zu Gottfried Benns Gedicht Ein später Blick (1943)",
+    "autoren": [
+      "Combrink"
+    ],
+    "jahr": 2011,
+    "doi": "10.1515/9783110272598.105",
+    "url": "https://doi.org/10.1515/9783110272598.105",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "2 (Neu-)Ordnung und späte Leiden: Rembrandt im Gedicht nach 1945 (Gottfried Benn und Johannes Bobrowski)",
+    "autoren": [],
+    "jahr": 2020,
+    "doi": "10.1515/9783110700732-017",
+    "url": "https://doi.org/10.1515/9783110700732-017",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  }
+]
+
+Runde 2: webseite_lesen({'titel': 'Statische Gedichte'})
+{
+  "titel": "Statische Gedichte",
+  "url": "https://de.wikipedia.org/wiki/Statische_Gedichte",
+  "text": "Statische Gedichte ist ein Gedichtband von Gottfried Benn aus dem Jahre 1948. Das Werk entstand überwiegend 1937 bis 1947 und erschien 1948 im Arche Verlag. Vierzehn Gedichte wie Turin, Sils Maria oder Anemone hatte Benn\nbereits 1936 in seinem Band Ausgewählte Gedichte veröffentlicht. Die Gedichte begründen neben Morgue und andere Gedichte sowie Aprèslude den literarischen Ruhm des Dichters. Weiterhin trugen sie zur Anerkennung Benns im Literaturbetrieb der Nachkriegszeit bei.\n\n\n== Inhalt ==\n\n\n== Editionsgeschichte ==\nNach Kriegsende stand Benn mit zahlreichen Verlegern, darunter Ernst Rowohlt, Peter Suhrkamp, Eugen Claassen und Karl Hein Henssel im Kontakt. Erst 1946 eröffnete sich eine Gelegenheit zur Publikation der Statischen Gedichte. Das Vorhaben scheiterte trotz Drucklizenz; lediglich fünf Exemplare wurden als Privatdruck realisiert. 1947 glaubte Gottfried Benn nicht mehr an eine Veröffentlichung seiner Werke zu Lebzeiten. Der Journalist Erhard Hüsch, der bereits 1946 Gottfried Benn begegnete, stellte schließlich den Kontakt zwischen dem Verleger Peter Schifferli vom Arche Verlag Zürich und Benn her.\n\n\n== Rezeption ==\n\n\n=== Rezensionen und Stimmen ===\nNachdem im Limes Verlag 1949 der Essay „Der Ptolemäer“ erschien und kurz darauf eine Lizenzauflage der „Statischen Gedichte“ und weitere Werke Benns, äußerten sich gerade die jüngeren Kritiker der Nachkriegszeit wie Ernst Kreuder, Max Bense, Curt Hohoff und Hans Egon Holthusen mit Lob über Benns jüngstes Schaffen.\nAlfred Andersch benannte Benn als verfemten Dichter. Gegenüber den expressionistischen Gedichten attestierte er dem Band eine gewisse Einfachheit sowie ein „Bekenntnis zu Geist und Form“. Abschließend meint er: „Den Gipfel erreicht Benns Künstlerschaft wohl in dem Poem „Gedichte“, drei achtzeiligen Strophen von unvergleichlicher Sprach- und Geistesmacht“.\n„Mit einem einzigen Flügelschlage reißt uns eine neue Dichtung Gottfried Benns über das Stimmengewirr der um lyrischen Ausdruck bemühten Gegenwart hoch hinaus“, nahm Friedrich Sieburg den Band mit Begeisterung auf. Er würdigte weiterhin Benns Abkehr von dessen früherer Dichtung, gemeint ist hier vor allem der Band Morgue. Über die Bedeutung der Gedichte äußert er sich: „Sie ist nicht nachzuahmen und sie kann keine Schule machen, da der mühevoll schmerzliche Weg ihrer Klärung an die Grenzen der Ausdrucksmöglichkeiten str
+
+Runde 2: web_suche({'suchbegriff': 'Gottfried Benn "Astern" Gedicht "Statische Gedichte" 1948'})
+[
+  {
+    "titel": "Statische Gedichte",
+    "url": "https://de.wikipedia.org/wiki/Statische_Gedichte",
+    "auszug": "Statische Gedichte ist ein Gedichtband von Gottfried Benn aus dem Jahre 1948. Das Werk entstand überwiegend 1937 bis 1947 und erschien 1948 im Arche Verlag"
+  },
+  {
+    "titel": "Gottfried Benn",
+    "url": "https://de.wikipedia.org/wiki/Gottfried_Benn",
+    "auszug": "Gottfried Benn (* 2. Mai 1886 in Mansfeld bei Putlitz, Prignitz; † 7. Juli 1956 in Berlin) war ein deutscher Dichter, Essayist und Arzt. Er wuchs als Sohn"
+  }
+]
+
+Runde 3: web_suche({'suchbegriff': 'Gottfried Benn "Astern" Gedicht 1943 1944 entstanden'})
+[
+  {
+    "titel": "Statische Gedichte",
+    "url": "https://de.wikipedia.org/wiki/Statische_Gedichte",
+    "auszug": "Statische Gedichte ist ein Gedichtband von Gottfried Benn aus dem Jahre 1948. Das Werk entstand überwiegend 1937 bis 1947 und erschien 1948 im Arche Verlag"
+  },
+  {
+    "titel": "Gottfried Benn",
+    "url": "https://de.wikipedia.org/wiki/Gottfried_Benn",
+    "auszug": "Gottfried Benn (* 2. Mai 1886 in Mansfeld bei Putlitz, Prignitz; † 7. Juli 1956 in Berlin) war ein deutscher Dichter, Essayist und Arzt. Er wuchs als Sohn"
+  }
+]
+
+Runde 3: wissenschaft_suche({'suchbegriff': 'Gottfried Benn "Astern" Selbmann 2012 poetologie'})
+[
+  {
+    "titel": "„Vermuten“ und „Gewißheit“. Gottfried Benns Gedicht ›Astern‹ im zeit- und poetologiegeschichtlichen Kontext",
+    "autoren": [
+      "Selbmann"
+    ],
+    "jahr": 2012,
+    "doi": "10.1553/spk41_2s233",
+    "url": "https://doi.org/10.1553/spk41_2s233",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Magenau, Jörg: Gottfried Benn",
+    "autoren": [
+      "Norkowska"
+    ],
+    "jahr": 2013,
+    "doi": "10.1515/9783110317619.281",
+    "url": "https://doi.org/10.1515/9783110317619.281",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Gottfried Benn-Bibliographie 2010–2011",
+    "autoren": [
+      "Schmidt"
+    ],
+    "jahr": 2013,
+    "doi": "10.1515/9783110317619.307",
+    "url": "https://doi.org/10.1515/9783110317619.307",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Gottfried Benn-Bibliographie 2012–2013",
+    "autoren": [
+      "Schmidt"
+    ],
+    "jahr": 2015,
+    "doi": "10.1515/9783110430127-023",
+    "url": "https://doi.org/10.1515/9783110430127-023",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Gottfried Benn",
+    "autoren": [
+      "Schmelzeisen",
+      "Schmidt"
+    ],
+    "jahr": 2013,
+    "doi": "10.1515/9783110317619.245",
+    "url": "https://doi.org/10.1515/9783110317619.245",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Gottfried Benn",
+    "autoren": [
+      "Delabar",
+      "Kocher"
+    ],
+    "jahr": 2020,
+    "doi": "10.5771/9783849816063-7",
+    "url": "https://doi.org/10.5771/9783849816063-7",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  }
+]
+
+Runde 4: webseite_lesen({'titel': 'Gottfried Benn'})
+{
+  "titel": "Gottfried Benn",
+  "url": "https://de.wikipedia.org/wiki/Gottfried_Benn",
+  "text": "Gottfried Benn (* 2. Mai 1886 in Mansfeld bei Putlitz, Prignitz; † 7. Juli 1956 in Berlin) war ein deutscher Dichter, Essayist und Arzt. Er wuchs als Sohn eines Theologen in einem Pfarrhaus auf. Nach einem abgebrochenen Studium der Theologie schloss er erfolgreich das Medizinstudium ab. 1912 erschien der erste Gedichtband Morgue und andere Gedichte, welcher wegen der drastischen Themenwahl und saloppen Ausdrucksweise einen Skandal provozierte und den Autor als Vertreter der neu aufkommenden expressionistischen Lyrik schlagartig bekannt machte. Mit dem 1916 erschienenen Novellenband Gehirne verfasste er einen bedeutenden Beitrag zur expressionistischen Kleinprosa. Die Zivilisationskritik der Morgue-Gedichte verfolgte er fortan in seinem essayistischen Werk. In Das moderne Ich widmete er sich der Frage nach der Stellung des Individuums in der Gesellschaft.\nNach dem Ersten Weltkrieg experimentierte Benn in seinen Gedichten mit der Montage und orientierte sich an antiken Topoi wie Vollendung und Formstrenge, jedoch im fragmentalen Bewusstsein der Moderne. Gleichzeitig verfolgte er in seinen Essays aus einer darwinistischen und lebensphilosophischen Perspektive die Themen Sozialisation und Individualität weiter. Im Jahr 1927 erschien sein Gedichtband Gesammelte Gedichte. Gleichzeitig erfuhr Benn in der Weimarer Republik seitens der literarischen Öffentlichkeit die erhoffte Anerkennung als hervorragender Dichter seiner Zeit. 1932 wurde er in der Sektion für Dichtkunst der Preußischen Akademie aufgenommen.\nIm Jahr 1933 hielt Benn die Rede Der neue Staat und die Intellektuellen, in der er nach der NS-Machtübernahme die Mitarbeit der Dichter im nationalsozialistischen Staat einforderte. Als die Nazidiktatur 1933/34 brutal durchgesetzt wurde, zerschlug sich seine metapolitische Ambition. Er wurde zudem als ehemaliger führender Expressionist schwer angefeindet. Seine Werke wurden zwar weiterhin gedruckt, doch stand er nunmehr außerhalb der durch NSDAP-Dichter dominierten Literatur.\nZwei Jahre nach Ende des Zweiten Weltkrieges – Benn wurde wegen seiner Rede und seiner Mithilfe bei der Ausschaltung der Akademie vehement von zurückgekehrten Schriftstellerkollegen kritisiert – erschien im Schweizer Verlag Arche der Gedichtband Statische Gedichte. Es folgte 1951 die Verleihung des Georg-Büchner-Preises. Die Autobiographie Der Ptolemäer und sein poetologischer Essay Ausdru
+
+Runde 4: web_suche({'suchbegriff': 'Gottfried Benn "Astern" "schwärende Tage" Gedicht Jahr'})
+[]
+
+Runde 5: web_suche({'suchbegriff': 'Benn "Astern" Gedicht "Statische Gedichte" entstanden 1943'})
+[
+  {
+    "titel": "Statische Gedichte",
+    "url": "https://de.wikipedia.org/wiki/Statische_Gedichte",
+    "auszug": "Statische Gedichte ist ein Gedichtband von Gottfried Benn aus dem Jahre 1948. Das Werk entstand überwiegend 1937 bis 1947 und erschien 1948 im Arche Verlag"
+  },
+  {
+    "titel": "Gottfried Benn",
+    "url": "https://de.wikipedia.org/wiki/Gottfried_Benn",
+    "auszug": "Kunst und Macht (1934) Gedichte (1936) Ausgewählte Gedichte 1911–1936 (1936) Zweiundzwanzig Gedichte (1943) Statische Gedichte (1948) Drei alte Männer"
+  }
+]
+
+Runde 5: wissenschaft_suche({'suchbegriff': 'Gottfried Benn späte Lyrik Naturlyrik "Astern" Schwalben Sommer'})
+[
+  {
+    "titel": "Gottfried Benn: Späte Lyrik (1951–1955)",
+    "autoren": [
+      "Wegmann"
+    ],
+    "jahr": 2013,
+    "doi": "10.1515/9783110221404.611",
+    "url": "https://doi.org/10.1515/9783110221404.611",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "II. Politische Naturlyrik",
+    "autoren": [],
+    "jahr": 2010,
+    "doi": "10.1515/9783110228328.36",
+    "url": "https://doi.org/10.1515/9783110228328.36",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "3 Parlando und Überhöhung. Gottfried Benns späte Lyrik",
+    "autoren": [],
+    "jahr": 2021,
+    "doi": "10.1515/9783110739947-003",
+    "url": "https://doi.org/10.1515/9783110739947-003",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Rilkes späte deutsche Naturlyrik",
+    "autoren": [
+      "Louth"
+    ],
+    "jahr": 2026,
+    "doi": "10.5771/9783835393691-235",
+    "url": "https://doi.org/10.5771/9783835393691-235",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Die Lyrik",
+    "autoren": [
+      "Ridley"
+    ],
+    "jahr": 1990,
+    "doi": "10.1007/978-3-322-91526-9_3",
+    "url": "https://doi.org/10.1007/978-3-322-91526-9_3",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Gottfried Benns Lyrik-Lektüren",
+    "autoren": [
+      "Grimm"
+    ],
+    "jahr": 2013,
+    "doi": "10.1515/9783110317619.153",
+    "url": "https://doi.org/10.1515/9783110317619.153",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  }
+]
+
+Runde 6: web_suche({'suchbegriff': 'Gottfried Benn "Zweiundzwanzig Gedichte" 1943 Inhalt Astern'})
+[]
+
+Runde 6: web_suche({'suchbegriff': 'Gottfried Benn "Astern" Gedicht "noch einmal" Schwalben'})
+[
+  {
+    "titel": "Der Kanon",
+    "url": "https://de.wikipedia.org/wiki/Der_Kanon",
+    "auszug": "In der Strafkolonie; Ein Hungerkünstler Gottfried Benn: Gedichte Georg Heym: Gedichte Georg Trakl: Gedichte Kurt Tucholsky: Feuilletons Joseph Roth:"
+  }
+]
+
+Runde 7: web_suche({'suchbegriff': 'Selbmann Benn "Astern" "Vermuten" "Gewißheit" poetologie'})
+[]
+
+Runde 7: web_suche({'suchbegriff': 'Gottfried Benn "Astern" Gedicht Interpretation Stimmung'})
+[
+  {
+    "titel": "Das Jahr der Seele",
+    "url": "https://de.wikipedia.org/wiki/Das_Jahr_der_Seele",
+    "auszug": "Entsprechung für das Gespräch der Seele mit sich selbst. Indem sie die Stimmung des Gedichts evoziert, ist sie nicht deutlich gezeichnet, sondern besteht aus"
+  },
+  {
+    "titel": "Königs Erläuterungen",
+    "url": "https://de.wikipedia.org/wiki/K%C3%B6nigs_Erl%C3%A4uterungen",
+    "auszug": "Königs Erläuterungen des C. Bange Verlags sind Interpretations- und Lektürehilfen für Schüler, Lehrer und andere Literaturinteressierte. Die von Wilhelm"
+  }
+]
+
+Runde 8: web_suche({'suchbegriff': 'Gottfried Benn "Astern" "schwärende" "Schwalben" "Fluten"'})
+[]
+
+Runde 8: wissenschaft_suche({'suchbegriff': 'Gottfried Benn "Astern" Gedicht Interpretation Elegie'})
+[
+  {
+    "titel": "„Vermuten“ und „Gewißheit“. Gottfried Benns Gedicht ›Astern‹ im zeit- und poetologiegeschichtlichen Kontext",
+    "autoren": [
+      "Selbmann"
+    ],
+    "jahr": 2012,
+    "doi": "10.1553/spk41_2s233",
+    "url": "https://doi.org/10.1553/spk41_2s233",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Dichten in der Wehrmacht. Gottfried Benns Gedicht Monolog (1941) im zeitgenössischen Kontext",
+    "autoren": [
+      "Dyck"
+    ],
+    "jahr": 2011,
+    "doi": "10.1515/9783110272598.59",
+    "url": "https://doi.org/10.1515/9783110272598.59",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Gottfried Benn im „Rosen“-Dickicht. Über das im Briefwechsel mit F. W. Oelze am häufigsten erwähnte Gedicht",
+    "autoren": [
+      "Kraft"
+    ],
+    "jahr": 2019,
+    "doi": "10.1515/9783110638905-012",
+    "url": "https://doi.org/10.1515/9783110638905-012",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "„Eine Urschicht stieg herauf, berauscht, an Bildern reich und panisch“. Zu Gottfried Benns Gedicht Ein später Blick (1943)",
+    "autoren": [
+      "Combrink"
+    ],
+    "jahr": 2011,
+    "doi": "10.1515/9783110272598.105",
+    "url": "https://doi.org/10.1515/9783110272598.105",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "2 (Neu-)Ordnung und späte Leiden: Rembrandt im Gedicht nach 1945 (Gottfried Benn und Johannes Bobrowski)",
+    "autoren": [],
+    "jahr": 2020,
+    "doi": "10.1515/9783110700732-017",
+    "url": "https://doi.org/10.1515/9783110700732-017",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  },
+  {
+    "titel": "Gottfried Benn",
+    "autoren": [
+      "Delabar",
+      "Kocher"
+    ],
+    "jahr": 2020,
+    "doi": "10.5771/9783849816063-7",
+    "url": "https://doi.org/10.5771/9783849816063-7",
+    "abstract": "",
+    "hinweis": "Bibliografischer Datensatz; nicht automatisch geprüfter Volltext."
+  }
+]
+
+=== ERGEBNIS B3.2 ===
+Recherchelimit erreicht.
+
+Gesamtdauer: 35.63 s
+Werkzeugaufrufe: 16
