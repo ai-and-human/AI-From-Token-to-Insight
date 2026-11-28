@@ -1,5 +1,7 @@
 # AI – From Token to Insight / KI – vom Token zur Erkenntnis
 
+![Cover image: AI – From Token to Insight](cover.png)
+
 **Markus Vollmann · ChatGPT (GPT-6)**
 
 [English](#english) · [Deutsch](#deutsch)
