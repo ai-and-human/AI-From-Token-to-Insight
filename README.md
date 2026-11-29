@@ -1,5 +1,7 @@
 # AI – From Token to Insight / KI – vom Token zur Erkenntnis
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24648693.svg)](https://doi.org/10.5281/zenodo.24648693)
+
 ![Cover image: AI – From Token to Insight](cover.png)
 
 **Markus Vollmann · ChatGPT (GPT-6)**
