@@ -14,7 +14,7 @@
 
 Twelve chapters combine accessible explanations, mathematical foundations and practical experiments: from tokenization and embeddings to transformers, training, inference, multimodal AI, local models, RAG, agents and the relationship between human and artificial intelligence.
 
-**[Download the English textbook (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/AI-From-Token-to-Insight-EN.pdf)**
+**[Download the English textbook (PDF v1.1 – reading and print edition)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/AI-From-Token-to-Insight-EN.pdf)**
 
 ### Python experiments and installation
 
@@ -28,7 +28,7 @@ Twelve chapters combine accessible explanations, mathematical foundations and pr
 
 Zwölf Kapitel verbinden verständliche Erklärungen, mathematische Grundlagen und praktische Experimente: von Tokenisierung und Embeddings über Transformer, Training, Inferenz, multimodale KI, lokale Modelle, RAG und Agenten bis zum Verhältnis zwischen menschlicher und künstlicher Intelligenz.
 
-**[Deutsche Ausgabe herunterladen (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/KI-vom-Token-zur-Erkenntnis-DE.pdf)**
+**[Deutsche Ausgabe herunterladen (PDF v1.1 – Lese- und Druckausgabe)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/KI-vom-Token-zur-Erkenntnis-DE.pdf)**
 
 ### Python-Experimente und Installation
 
