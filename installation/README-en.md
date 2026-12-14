@@ -61,6 +61,26 @@ The basic libraries are included in the automatic installation. The package list
 
 To install a missing library, select your Python kernel, insert a code cell, enter the chapter's `%pip install ...` command, and run it with **Shift+Enter**. Restart the kernel if prompted. Optional model downloads and external services are not run automatically.
 
+<a id="installing-pip"></a>
+
+### Installing pip in an existing environment
+
+**Correction, December 14, 2026:** The installation scripts now include `pip` through the shared `requirements.txt`. Older Python environments created with uv may lack pip, causing the notebook command `%pip` to report “No module named pip”.
+
+If this happens, run a new code cell in the open notebook with the intended Python kernel:
+
+```python
+import sys
+import subprocess
+
+subprocess.run(
+    ["uv", "pip", "install", "--python", sys.executable, "pip"],
+    check=True
+)
+```
+
+Run `%pip --version` in another cell to verify that pip is available. You do not need to reinstall the environment. If uv cannot be found, check its search path (PATH) and restart JupyterLab.
+
 ### Stopping JupyterLab
 
 Save your notebook, return to the terminal and press **Ctrl+C**. Confirm server shutdown with **y** and Enter if prompted. On Windows, also confirm termination of the batch script if requested, or press a key if prompted. Close the terminal and browser tab. Closing the browser tab alone does not stop the server.
