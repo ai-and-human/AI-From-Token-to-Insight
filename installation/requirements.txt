@@ -1,3 +1,4 @@
+pip
 jupyterlab
 notebook
 ipykernel
