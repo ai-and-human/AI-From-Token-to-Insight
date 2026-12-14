@@ -54,6 +54,26 @@ Die Bibliotheken befinden sich in .venv; die Notebooks werden aus dem Repository
 4. Das gewünschte Kapitel-Notebook (Dateiendung `.ipynb`) doppelt anklicken. Falls nach einem Kernel gefragt wird, den zur installierten Python-Umgebung gehörenden Python-Kernel auswählen.
 5. Eine Zelle auswählen und mit **Umschalt + Enter** (Shift + Enter) ausführen. Die Ergebnisse erscheinen unter der Zelle. Zellen in der vorgesehenen Reihenfolge ausführen; mit **Strg + S** speichern. Bei Bedarf siehe [Notebook-Anleitung und Bibliotheken](../notebooks/README.md).
 
+<a id="pip-nachinstallieren"></a>
+
+### pip bei einer bestehenden Installation nachinstallieren
+
+**Korrektur vom 14. Dezember 2026:** Die Installationsskripte installieren jetzt auch `pip` über die gemeinsame Datei `requirements.txt`. Bei älteren, mit uv erstellten Python-Umgebungen kann pip fehlen; dann meldet der Notebook-Befehl `%pip` den Fehler „No module named pip“.
+
+In diesem Fall im geöffneten Notebook mit dem gewünschten Python-Kernel eine neue Codezelle ausführen:
+
+```python
+import sys
+import subprocess
+
+subprocess.run(
+    ["uv", "pip", "install", "--python", sys.executable, "pip"],
+    check=True
+)
+```
+
+Anschließend in einer weiteren Zelle mit `%pip --version` prüfen, ob pip verfügbar ist. Eine Neuinstallation ist nicht erforderlich. Falls uv nicht gefunden wird, den uv-Suchpfad (PATH) prüfen und JupyterLab neu starten.
+
 ### JupyterLab beenden
 
 1. Änderungen am Notebook speichern.
