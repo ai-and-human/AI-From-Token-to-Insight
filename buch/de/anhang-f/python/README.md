@@ -1,6 +1,6 @@
 # F.4 – Pronomen bei englischen Berufsbezeichnungen
 
-Mit [f4_pronomen.py](f4_pronomen.py) lässt sich der [Versuch aus Anhang F](../../../../KI-vom-Token-zur-Erkenntnis-DE.pdf#page=674) ohne Chat-Vorlage und ohne Sampling wiederholen. Wer zunächst nur die Auswertung nachvollziehen möchte, kann die [Einzelwerte](qwen38/einzelwerte.csv) und [Mittelwerte](qwen38/mittelwerte.csv) direkt öffnen.
+Mit [f4_pronomen.py](f4_pronomen.py) lässt sich der [Versuch aus Anhang F](../../../../KI-vom-Token-zur-Erkenntnis-DE.pdf#page=675) ohne Chat-Vorlage und ohne Sampling wiederholen. Wer zunächst nur die Auswertung nachvollziehen möchte, kann die [Einzelwerte](qwen38/einzelwerte.csv) und [Mittelwerte](qwen38/mittelwerte.csv) direkt öffnen.
 
 **Voraussetzungen.** Python ab 3.10, eine lokale GGUF-Datei mit den vollständigen Sprachmodellgewichten und ausreichend Arbeitsspeicher. Die Messung läuft auf der CPU. Die Dateien für die Embedding-Analyse allein reichen nicht aus. Das Programm lädt keine Modelle herunter.
 

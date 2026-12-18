@@ -14,7 +14,9 @@
 
 Twelve chapters combine accessible explanations, mathematical foundations and practical experiments: from tokenization and embeddings to transformers, training, inference, multimodal AI, local models, RAG, agents and the relationship between human and artificial intelligence.
 
-[Reading edition (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/AI-From-Token-to-Insight-EN.pdf) · [Print edition (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/pdf/AI-From-Token-to-Insight-2.0-EN-print.pdf)
+[Reading edition (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/AI-From-Token-to-Insight-EN.pdf) · [Print edition (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/pdf/AI-From-Token-to-Insight-2.0-EN-print.pdf) · [Print cover (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/pdf/AI-From-Token-to-Insight-2.0-EN-cover.pdf)
+
+Front and back on two A4 pages, without spine or bleed. The original front artwork provides approximately 128 ppi.
 
 [Interactive examples](https://ai-and-human.github.io/AI-From-Token-to-Insight/en.html) · [Animations (ZIP)](https://github.com/ai-and-human/AI-From-Token-to-Insight/archive/refs/heads/gh-pages.zip)
 
@@ -30,7 +32,9 @@ Twelve chapters combine accessible explanations, mathematical foundations and pr
 
 Zwölf Kapitel verbinden verständliche Erklärungen, mathematische Grundlagen und praktische Experimente: von Tokenisierung und Embeddings über Transformer, Training, Inferenz, multimodale KI, lokale Modelle, RAG und Agenten bis zum Verhältnis zwischen menschlicher und künstlicher Intelligenz.
 
-[Leseausgabe (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/KI-vom-Token-zur-Erkenntnis-DE.pdf) · [Druckausgabe (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/pdf/KI-vom-Token-zur-Erkenntnis-2.0-DE-print.pdf)
+[Leseausgabe (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/KI-vom-Token-zur-Erkenntnis-DE.pdf) · [Druckausgabe (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/pdf/KI-vom-Token-zur-Erkenntnis-2.0-DE-print.pdf) · [Umschlag für den Druck (PDF)](https://github.com/ai-and-human/AI-From-Token-to-Insight/raw/refs/heads/main/pdf/KI-vom-Token-zur-Erkenntnis-2.0-DE-Umschlag.pdf)
+
+Vorder- und Rückseite auf zwei A4-Seiten, ohne Buchrücken und Beschnittzugabe. Das Titelbild hat in Originalauflösung etwa 131 ppi.
 
 [Interaktive Beispiele](https://ai-and-human.github.io/AI-From-Token-to-Insight/) · [Animationen (ZIP)](https://github.com/ai-and-human/AI-From-Token-to-Insight/archive/refs/heads/gh-pages.zip)
 
