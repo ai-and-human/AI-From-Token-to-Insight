@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Autoencoder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#182838;font:1rem/1.5 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}header{color:#1d5ca6;font-weight:750;letter-spacing:.07em;text-transform:uppercase}h1{font-size:clamp(1.55rem,4.5vw,2.1rem);line-height:1.15;margin:.65rem 0}section,button{background:white;border:1px solid #bacbd8;border-radius:.7rem}button{font:inherit;letter-spacing:normal;color:#173153;font-weight:600;cursor:pointer;padding:.48rem .7rem;min-height:44px}button:hover{background:#e2eef9}section{padding:clamp(.7rem,3vw,1.3rem)}p{margin:.65rem 0 1rem}.flow{display:grid;grid-template-columns:1fr .8fr 1fr;gap:.4rem;text-align:center;align-items:end;font-size:clamp(.78rem,2.9vw,1rem);font-weight:650}.pair,.code{display:flex;height:clamp(62px,13vw,94px);margin-top:.45rem;align-items:stretch;border:2px solid #48627b;border-radius:.55rem;overflow:hidden}.pair span,.code{justify-content:center;align-items:center;font-size:clamp(1rem,3vw,1.3rem);font-variant-numeric:tabular-nums}.pair span{width:50%;display:flex}.code{background:#e0f3ed;border-color:#176a60;color:#12554b}.row{margin-top:1rem}.row label{flex:1;min-width:110px;font-weight:600}input[type=range]{width:100%;margin:0;height:32px}input{accent-color:#1d5ca6}input[type=checkbox]{width:1.15em;height:1.15em;vertical-align:middle}nav{justify-content:flex-start;margin:.75rem 0}.calc{background:#f1f5fa;padding:.8rem;border-left:4px solid #1d5ca6;line-height:1.85;font-variant-numeric:tabular-nums}#note{margin-bottom:0}#play{background:#173153;color:white}button:focus-visible,input:focus-visible{outline:3px solid #b46500}
+</style></head>
+<body><main><header><span id="tag"></span><button id="lang">English</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<section><div class="flow">
+<div><span id="original"></span><div class="pair"><span id="a"></span><span id="b"></span></div></div>
+<div><span id="mean"></span><div class="code" id="z"></div></div>
+<div><span id="decoded"></span><div class="pair"><span id="c"></span><span id="d"></span></div></div>
+</div>
+<div class="row"><label><span id="left"></span><input type="range" min="0" max="2" step="0.1" value="2" id="x"></label>
+<label><span id="right"></span><input type="range" min="0" max="2" step="0.1" value="0" id="y"></label></div>
+<label><input id="lock" type="checkbox" checked> <span id="locklabel"></span></label>
+<nav><button id="play"></button><button id="swap"></button><button id="reset"></button></nav>
+<div class="calc"><div id="formula"></div><div id="error"></div><strong id="result"></strong></div>
+<p id="note"></p></section></main>
+<script>
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
+let en=false,timer=null;
+const tr=(a,b)=>en?b:a,fmt=v=>Number(v.toFixed(4)).toString().replace('.',tr(',','.'));
+function pixel(id,n){const lum=Math.round(255*n/2);$(id).style.background='rgb('+[lum,lum,lum].join(',')+')';$(id).style.color=lum<118?'white':'black';put(id,fmt(n))}
+function render(){
+ document.documentElement.lang=en?'en':'de';$('lang').lang=en?'de':'en';put('lang',tr('English','Deutsch'));put('tag',tr('Anhang C.4','Appendix C.4'));
+ document.title=tr('Was bleibt von zwei Pixeln übrig?','What remains of two pixels?');put('title',document.title);
+ put('intro',tr('Der Encoder bildet den Mittelwert. Der Decoder trägt ihn für beide Pixel ein. Bewegen Sie einen Regler und beobachten Sie die Kante im Original.','The encoder averages the two pixels. The decoder uses this value twice. Move a slider and watch the edge in the original.'));
+ put('original','Original');put('mean',tr('Mittelwert','Mean'));put('decoded',tr('Rekonstruktion','Reconstruction'));
+ const x=+$('x').value,y=+$('y').value,z=(x+y)/2,m=((x-z)**2+(y-z)**2)/2;
+ pixel('a',x);pixel('b',y);pixel('c',z);pixel('d',z);put('z','z = '+fmt(z));
+ put('left',tr('Links','Left')+' · '+fmt(x));put('right',tr('Rechts','Right')+' · '+fmt(y));
+ put('locklabel',tr('Mittelwert bei 1 halten','Keep the mean at 1'));put('play',timer?'Pause':tr('Abspielen','Play'));put('swap',tr('Pixel tauschen','Swap pixels'));put('reset',tr('Neustart','Reset'));
+ put('formula','z = ('+fmt(x)+' + '+fmt(y)+') / 2 = '+fmt(z));
+ put('error','MSE = [('+fmt(x)+' − '+fmt(z)+')² + ('+fmt(y)+' − '+fmt(z)+')²] / 2');
+ put('result',tr('Mittlerer quadratischer Fehler','Mean squared error')+' = '+fmt(m));
+ put('note',x===y?tr('Beide Pixel sind gleich hell. Die Rekonstruktion stimmt genau mit dem Original überein.','Both pixels are equally bright. The reconstruction matches the original exactly.'):tr('Im Original ist '+(x>y?'links':'rechts')+' das hellere Pixel. In der Rekonstruktion verschwindet die Kante. Tauschen Sie die Pixel. Was bleibt gleich?','The '+(x>y?'left':'right')+' pixel is brighter. The edge disappears in the reconstruction. Swap the pixels. What stays the same?'));
+}
+function stop(){clearInterval(timer);timer=null}
+function set(x,y){$('x').value=x;$('y').value=y;render()}
+for(const id of ['x','y'])$(id).oninput=()=>{stop();if($('lock').checked)$(id==='x'?'y':'x').value=(2-Number($(id).value)).toFixed(1);render()};
+$('lock').onchange=()=>$('x').oninput();$('lang').onclick=()=>{en=!en;render()};
+$('swap').onclick=()=>{stop();set($('y').value,$('x').value)};
+$('reset').onclick=()=>{stop();$('lock').checked=true;set(2,0)};
+$('play').onclick=()=>{if(timer){stop();render();return}
+let i=Math.round(10*Number($('x').value));if(i===0)i=20;$('lock').checked=true;
+timer=setInterval(()=>{if(--i===0)stop();set(i/10,(20-i)/10)},400);set(i/10,(20-i)/10)};
+render();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

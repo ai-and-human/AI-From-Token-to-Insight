@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D.4 · Sampling-Labor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182838;background:#edf3f8;font:1rem/1.49 system-ui,sans-serif}main{max-width:60rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}header{display:flex;justify-content:space-between;align-items:center;gap:1rem}.kicker{color:#1d5ca6;letter-spacing:.13em;text-transform:uppercase;font-size:.82rem;font-weight:800}h1{font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.04;margin:.4rem 0 .65rem}h2{font-size:1.26rem;margin:0 0 .45rem}p{margin:.5rem 0}.prompt{padding:.75rem 1rem;border-left:4px solid #1d5ca6;background:#f8fbff;font-weight:650}.layout{display:grid;grid-template-columns: minmax(17rem, .85fr) minmax(17rem, 1.15fr);gap:.8rem;margin:.9rem 0}.panel{padding:clamp(.75rem,2.7vw,1.1rem);background:white;border:1px solid #bacbd8;border-radius:.75rem}.label{display:flex;justify-content:space-between;font-weight:720;gap:.5rem}.hint{display:block;color:#426077;font-size:.88rem;margin:-.1rem 0 .45rem}input[type=range]{width:100%;margin:.65rem 0;accent-color:#1d5ca6}button,select{font:inherit;color:#182838;min-height:44px;background:white;border:1px solid #7e94a6;border-radius:.45rem;padding:.3rem .6rem}button{cursor:pointer;font-weight:675}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9a5700;outline-offset:3px}button.primary{color:white;background:#173153}button[aria-pressed=true]{background:#e8f4f1;border-color:#176a60}select{max-width:100%;width:100%}.buttons{display:flex;flex-wrap:wrap;gap:.38rem;margin:.5rem 0}.small{font-size:.87rem;color:#395369}.item{margin:.5rem 0}.legend{display:flex;gap:.85rem;flex-wrap:wrap}.legend span::before{content:'';display:inline-block;width:.8rem;height:.8rem;margin-right:.25rem;border-radius:.18rem;background:#b9c9d9}.legend span:last-child::before{background:#176a60}.bars{height:1.25rem;background:#f1f5f8;border-radius:.26rem;position:relative;overflow:hidden}.bar0,.bar1{position:absolute;left:0;display:block}.bar0{top:.08rem;height:.4rem;background:#b9c9d9}.bar1{top:.56rem;height:.6rem;background:#176a60}.rail{display:flex;position:relative;min-height:1.6rem;border-radius:.3rem;margin:1.1rem 0 .3rem;outline:1px solid #52677b}.rail span{min-width:0;color:white;overflow:hidden;text-align:center;border-right:1px solid white;font-weight:750}.rail i{position:absolute;top:-.45rem;bottom:-.45rem;border-left:2px solid #182838;pointer-events:none}.rail i::before{content:'▼';position:absolute;top:-.56rem;left:-.43rem;color:#182838}.result{min-height:2.6rem;background:#eaf6f3;border-left:4px solid #176a60;padding:.5rem;font-weight:750}#trace{margin:.4rem 0;padding-left:1.3rem;font-size:.88rem}#trace li{margin:.18rem 0}@media(max-width:630px){.layout{grid-template-columns:1fr}}
+#comparison{font-weight:650;color:#174e7a}.rail span{box-sizing:border-box;border:0;box-shadow:inset -1px 0 white}#intervals{overflow-wrap:anywhere}#freq{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}#freq th,#freq td{text-align:right;padding:.35rem .2rem;border-bottom:1px solid #d6e0e9}#freq th:first-child{text-align:left}#freq th{overflow-wrap:anywhere}#freq td:last-child{font-weight:700;color:#176a60}#freq small{display:block;font-weight:400}.buttons{flex-wrap:wrap}#order{max-width:100%}#freq:empty{display:none}@media(max-width:480px){#freq{font-size:.84rem}.rail span{font-size:.8rem}select{font-size:.88rem}}</style></head>
+<body><main><header><span id="kicker" class="kicker"></span><button type="button" id="lang" lang="en">English</button></header>
+<h1 id="title"></h1><p id="intro"></p><p id="prompt" class="prompt"></p>
+<noscript>JavaScript erforderlich, kein Internetzugang nötig. / JavaScript is required; internet access is not.</noscript>
+<div class="layout"><section class="panel" aria-labelledby="setup"><h2 id="setup"></h2>
+<div class="buttons" id="presets"><button id="base" type="button"></button><button id="nucleus" type="button"></button><button id="combo" type="button"></button><button id="greedy" type="button"></button></div>
+<label class="label" for="temp"><span id="tempLabel"></span><output id="tempVal" for="temp"></output></label><input id="temp" type="range" min="0" max="2" step=".05" value="1"><small class="hint" id="tempHelp"></small>
+<label class="label" for="k"><span>Top-k</span><output id="kVal" for="k"></output></label><input id="k" type="range" min="0" max="5" step="1" value="0"><small class="hint" id="kHelp"></small>
+<label class="label" for="p"><span>Top-p</span><output id="pVal" for="p"></output></label><input id="p" type="range" min=".05" max="1" step=".01" value="1"><small class="hint" id="pHelp"></small>
+<label class="label" for="m"><span>Min-p</span><output id="mVal" for="m"></output></label><input id="m" type="range" min="0" max="1" step=".01" value="0"><small class="hint" id="mHelp"></small>
+<label class="label" id="orderLabel" for="order"></label><select id="order"><option value="first" id="first"></option><option value="last" id="last"></option></select>
+</section>
+<section class="panel" aria-labelledby="dist"><h2 id="dist"></h2><p class="legend small"><span id="before"></span><span id="after"></span></p><div id="rows"></div><p id="traceTitle" class="small"></p><ol id="trace"></ol></section></div>
+<section class="panel" aria-labelledby="lab"><h2 id="lab"></h2><p id="uHelp" class="small"></p><label class="label" for="u"><span id="uLabel"></span><output id="uVal" for="u"></output></label><input id="u" type="range" min="0" max="999" step="1" value="420">
+<div id="rail" class="rail" aria-hidden="true"></div><p class="small" id="intervals"></p>
+<div class="buttons"><button id="draw" type="button" class="primary"></button><button id="random" type="button"></button></div><p id="comparison"></p><p id="result" class="result" role="status" aria-atomic="true"></p></section>
+<section class="panel"><h2 id="seriesTitle"></h2><p id="seriesIntro"></p><button class="primary" id="series" type="button"></button><p role="status" id="summary"></p><table id="freq"></table></section>
+</main><script>
+"use strict";
+const original=[.40,.30,.18,.08,.04], eps=1e-12;
+const normalize=a=>{const s=a.reduce((n,x)=>n+x,0);if(!(s>0))throw Error('empty distribution');return a.map(x=>x/s);};
+function temperature(a,t){
+ if(t===0){const j=a.indexOf(Math.max(...a));return a.map((_,i)=>+(i===j));}
+ const best=Math.log(Math.max(...a));return normalize(a.map(x=>x?Math.exp((Math.log(x)-best)/t):0));
+}
+function topk(a,k){if(!k)return a.slice();const keep=new Set(a.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,k).map(x=>x[1]));return normalize(a.map((x,i)=>keep.has(i)?x:0));}
+function topp(a,p){if(p===1)return a.slice();const out=a.map(()=>0);let sum=0;for(const [x,i] of a.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1])){out[i]=x;sum+=x;if(sum+eps>=p)break;}return normalize(out);}
+function minp(a,p){const th=p*Math.max(...a);return normalize(a.map(x=>x+eps>=th?x:0));}
+function process(a,c){
+ const trace=[];let b=a.slice();
+ function run(key,fn){b=fn(b);trace.push([key,b.slice()]);}
+ if(c.order==='first')run('temp',x=>temperature(x,c.t));
+ run('k',x=>topk(x,c.k));run('p',x=>topp(x,c.p));run('m',x=>minp(x,c.m));
+ if(c.order==='last')run('temp',x=>temperature(x,c.t));
+ return [b,trace];
+}
+function choose(a,u){let sum=0,last=0;for(let i=0;i<a.length;i++){if(a[i]<=0)continue;last=i;sum+=a[i];if(u<sum-Number.EPSILON*2)return i;}return last;}
+const dictionary=[
+ {kicker:'Anhang D · Experiment',title:'D.4 · Sampling-Labor',intro:'Verändern Sie die Wahrscheinlichkeiten oder ziehen Sie mehrfach aus derselben Verteilung. Das Beispiel verwendet fünf feste Ausgangswerte.',prompt:'Zum Frühstück trinke ich …',setup:'Regler und Reihenfolge',base:'Basis',nucleus:'Top-p 0,75',greedy:'Greedy',tempLabel:'Temperatur',tempHelp:'0 wählt den besten verbleibenden Kandidaten.',kHelp:'0 schaltet den Filter aus; sonst höchstens k Kandidaten.',pHelp:'Kleinste Spitzengruppe, deren Summe p erreicht.',mHelp:'Schwelle relativ zur größten aktuellen Wahrscheinlichkeit.',orderLabel:'Temperatur anwenden',first:'Vor Top-k → Top-p → Min-p',last:'Nach Top-k → Top-p → Min-p',dist:'Vorher und nachher',before:'Ausgang',after:'Zur Ziehung',traceTitle:'Verteilung nach jedem Schritt (gerundet):',lab:'Nächstes Token ziehen',uHelp:'Der Marker zeigt u auf der Intervallleiste. Links ist 0, rechts 1. Halten Sie u fest und vergleichen Sie die Ergebnisse.',uLabel:'Ziehwert u',draw:'Mit diesem u ziehen',random:'Zufällig ziehen',idle:'Noch kein Token gezogen.',tokens:['Kaffee','Tee','Wasser','Saft','Kakao']},
+ {kicker:'Appendix D · Experiment',title:'D.4 · Sampling lab',intro:'A fixed teaching example, not a model run. Change the distribution or draw repeatedly from the same distribution.',prompt:'For breakfast I drink …',setup:'Controls and order',base:'Baseline',nucleus:'Top-p 0.75',greedy:'Greedy',tempLabel:'Temperature',tempHelp:'0 picks the highest-ranked remaining candidate.',kHelp:'0 disables this filter; otherwise keep at most k candidates.',pHelp:'Smallest leading group whose sum reaches p.',mHelp:'Threshold relative to the highest current probability.',orderLabel:'Apply temperature',first:'Before Top-k → Top-p → Min-p',last:'After Top-k → Top-p → Min-p',dist:'Before and after',before:'Original',after:'Used for draw',traceTitle:'Distribution after each step (rounded):',lab:'Draw the next token',uHelp:'The marker shows u on the interval bar. The left edge is 0 and the right edge is 1. Fix u to compare control settings.',uLabel:'Draw value u',draw:'Draw with this u',random:'Draw at random',idle:'No token drawn yet.',tokens:['coffee','tea','water','juice','cocoa']}
+];
+const el=x=>document.getElementById(x),txt=(x,s)=>el(x).textContent=s;
+let lang=0,drawn=null,counts=null;
+const cfg=()=>({t:+el('temp').value,k:+el('k').value,p:+el('p').value,m:+el('m').value,order:el('order').value});
+const num=(n,d=2)=>n.toLocaleString(lang?'en':'de',{maximumFractionDigits:d});
+function render(){
+ const d=dictionary[lang]; const c=cfg(),[b,trace]=process(original,c),u=+el('u').value/1000;
+ Object.keys(d).filter(k=>!['tokens','idle'].includes(k)).forEach(k=>txt(k,d[k]));
+ document.documentElement.lang=lang?'en':'de';document.title=d.title;el('lang').lang=lang?'de':'en';txt('lang',lang?'Deutsch':'English');
+ for(const [id,v] of [['temp',c.t],['k',c.k],['p',c.p],['m',c.m],['u',u]])txt(id+'Val',num(v,id==='u'?3:2));
+ el('rows').innerHTML=b.map((v,i)=>'<div class="item"><div class="label"><span>'+d.tokens[i]+'</span><span>'+num(original[i]*100,1)+' % → '+num(v*100,1)+' %</span></div><div class="bars" aria-hidden="true"><span class="bar0" style="width:'+original[i]*100+'%"></span><span class="bar1" style="width:'+v*100+'%"></span></div></div>').join('');
+ const names={temp:d.tempLabel,k:'Top-k',p:'Top-p',m:'Min-p'};
+ el('trace').innerHTML=trace.map(([key,v])=>'<li>'+names[key]+': '+v.map(x=>num(x*100,1)).join(' / ')+' %</li>').join('');
+ const palette=['#176a60','#1d5ca6','#9a5700','#5b5485','#435669'];
+ el('rail').innerHTML=b.map((v,i)=>v?'<span style="width:'+v*100+'%;background:'+palette[i]+'">'+(v>.12?d.tokens[i]:'')+'</span>':'').join('')+'<i style="left:'+u*100+'%"></i>';
+ let start=0; const intervals=[];b.forEach((v,i)=>{if(v>0){const end=Math.min(1,start+v);intervals.push(d.tokens[i]+' ['+num(start,3)+'; '+num(end,3)+')'); start=end;}});
+ txt('intervals',(lang?'Rounded boundaries: ':'Grenzen gerundet: ')+intervals.join(' · '));
+ txt('combo',lang?'Test order':'Reihenfolge testen');
+ txt('comparison','u = '+num(u,3)+' · '+d.base+': '+d.tokens[choose(original,u)]+' → '+(lang?'Current':'Aktuell')+': '+d.tokens[choose(b,u)]);
+ txt('seriesTitle',lang?'Repeat the same prediction':'Dieselbe Vorhersage wiederholen');
+ txt('seriesIntro',lang?'Each draw uses the current distribution and a fresh random number. The slider above stays fixed.':'Jede Ziehung verwendet die aktuelle Verteilung und eine neue Zufallszahl. Der Regler oben bleibt unverändert.');
+ txt('series',lang?'Draw 1,000 samples':'1.000 Stichproben ziehen');
+ txt('summary',counts?(lang?'Observed counts for the last 1,000 draws.':'Beobachtete Häufigkeiten der letzten 1.000 Ziehungen.'):'');
+ el('freq').innerHTML=counts?'<thead><tr>'+[lang?'Token':'Token',lang?'Probability':'Anteil',lang?'Expected':'Erwartet',lang?'Observed':'Gezählt'].map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+b.map((v,i)=>'<tr><th scope="row">'+d.tokens[i]+'</th><td>'+num(100*v,2)+' %</td><td>'+num(1000*v,1)+'</td><td>'+counts[i]+'</td></tr>').join('')+'</tbody>':'';
+ txt('result',drawn===null?d.idle:'u = '+num(u,3)+' → '+d.tokens[drawn]);
+}
+function resetDraw(){counts=null;drawn=null;render();}
+for(const id of ['temp','k','p','m'])el(id).addEventListener('input',resetDraw);
+el('u').addEventListener('input',()=>{drawn=null;render()});
+el('combo').onclick=()=>preset(.5,.75);
+el('series').onclick=()=>{const b=process(original,cfg())[0];counts=b.map(()=>0);for(let i=0;i<1000;i++)counts[choose(b,Math.random())]++;render()};
+el('order').addEventListener('change',resetDraw);
+function preset(t,p){el('temp').value=t;el('k').value=0;el('p').value=p;el('m').value=0;el('order').value='first';resetDraw();}
+el('base').onclick=()=>preset(1,1);el('nucleus').onclick=()=>preset(1,.75);el('greedy').onclick=()=>preset(0,1);
+el('lang').onclick=()=>{lang=1-lang;render();};
+el('draw').onclick=()=>{drawn=choose(process(original,cfg())[0],+el('u').value/1000);render();};
+el('random').onclick=()=>{el('u').value=Math.floor(Math.random()*1000);el('draw').onclick();};
+render();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

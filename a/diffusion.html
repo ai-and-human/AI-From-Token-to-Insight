@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Diffusion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#182838;font:1rem/1.5 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}header{color:#1d5ca6;font-weight:750;letter-spacing:.07em;text-transform:uppercase}h1{font-size:clamp(1.55rem,4.5vw,2.1rem);line-height:1.15;margin:.65rem 0}section,button{background:white;border:1px solid #bacbd8;border-radius:.7rem}button{font:inherit;letter-spacing:normal;color:#173153;font-weight:600;cursor:pointer;padding:.48rem .7rem;min-height:44px}button:hover{background:#e2eef9}section{padding:clamp(.7rem,3vw,1.3rem)}p{margin:.65rem 0 1rem}.flow{display:grid;grid-template-columns:1fr .8fr 1fr;gap:.4rem;text-align:center;align-items:end;font-size:clamp(.78rem,2.9vw,1rem);font-weight:650}.pair,.code{display:flex;height:clamp(62px,13vw,94px);margin-top:.45rem;align-items:stretch;border:2px solid #48627b;border-radius:.55rem;overflow:hidden}.pair span,.code{justify-content:center;align-items:center;font-size:clamp(1rem,3vw,1.3rem);font-variant-numeric:tabular-nums}.pair span{width:50%;display:flex}.code{background:#e0f3ed;border-color:#176a60;color:#12554b}.row{margin-top:1rem}.row label{flex:1;min-width:110px;font-weight:600}input[type=range]{width:100%;margin:0;height:32px}input{accent-color:#1d5ca6}input[type=checkbox]{width:1.15em;height:1.15em;vertical-align:middle}nav{justify-content:flex-start;margin:.75rem 0}.calc{background:#f1f5fa;padding:.8rem;border-left:4px solid #1d5ca6;line-height:1.85;font-variant-numeric:tabular-nums}#note{margin-bottom:0}#play{background:#173153;color:white}button:focus-visible,input:focus-visible{outline:3px solid #b46500}
+h2{font-size:1.04rem;margin:.5rem 0}.calc{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.axis{position:relative;margin:2.4rem 1rem 2rem;height:3px;background:#8294a8}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap;line-height:1;font-weight:650}.axis span:after{content:'';position:absolute;left:50%;transform:translateX(-50%);height:12px;width:12px;border-radius:100%;background:currentColor}#ref{top:-1.9rem;color:#176a60;left:50%}#ref:after{top:calc(1.9rem - 5px)}#est{top:.9rem;color:#a04714}#est:after{top:calc(-.9rem - 5px);height:8px;width:8px}.legend{display:flex;justify-content:space-between;font-size:.88rem;color:#41546c}#err{font-weight:bold;color:#a04714}#target{border-color:#176a60;background:#e6f4f0}nav{gap:.4rem}button{font-size:.95rem}#signal{font-weight:600}</style></head>
+<body><main>
+<header><span id="tag"></span><button id="lang">English</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<section><div class="row" style="margin:0">
+<label><span id="noise"></span><input id="b" type="range" min="0" max="0.95" step="0.01" value="0.60"></label>
+<label><span id="guess"></span><input id="g" type="range" min="-2" max="0" step="0.05" value="-0.5"></label></div>
+<h2 id="step1"></h2><div class="calc" id="target"></div>
+<h2 id="step2"></h2><div class="calc"><div id="loss"></div><div id="recon"></div></div>
+<div class="axis"><span id="ref"></span><span id="est"></span></div>
+<div class="legend"><span>−2</span><span id="axisTitle"></span><span>6</span></div>
+<div id="err"></div>
+<nav><button id="play"></button><button id="exact"></button><button id="reset"></button></nav>
+<p id="note"></p></section></main>
+<script>
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
+let en=false,timer=null;
+const tr=(a,b)=>en?b:a,fmt=v=>String(Number(v.toFixed(4))).replace('-', '−').replace('.',tr(',','.'));
+function calc(b,g){
+ const a=Math.sqrt(1-b*b),x=2*a-b,y=(x-b*g)/a;
+ return {a,x,y,mse:(g+1)**2,error:Math.abs(y-2)};
+}
+function show(){
+ document.documentElement.lang=en?'en':'de';$('lang').lang=en?'de':'en';put('lang',tr('English','Deutsch'));put('tag',tr('Anhang C.5','Appendix C.5'));
+ document.title=tr('Wie genau muss die Rauschschätzung sein?','How accurate must the noise estimate be?');put('title',document.title);
+ put('intro',tr('Ein Bildwert x₀ = 2 und ein Zufallswert ε = −1 bleiben fest. Verändern Sie das Gewicht des Rauschens oder die Schätzung des Netzes.','One image value x₀ = 2 and a noise sample ε = −1 stay fixed. Change the noise weight or the network estimate.'));
+ const b=+$('b').value,g=+$('g').value,{a,x,y,mse,error}=calc(b,g);
+ put('noise',tr('Rauschstärke b = ','Noise weight b = ')+fmt(b));put('guess',tr('Schätzung ε̂ = ','Estimate ε̂ = ')+fmt(g));
+ put('step1',tr('1 · Bildwert mit Rauschen mischen','1 · Mix the image value with noise'));
+ put('target','a = √(1 − b²) ≈ '+fmt(a)+'\nxₜ = '+fmt(a)+' × 2 + '+fmt(b)+' × (−1) ≈ '+fmt(x));$('target').style.whiteSpace='pre-line';
+ put('step2',tr('2 · Bildwert aus der Schätzung berechnen','2 · Recover the image value from the estimate'));
+ put('loss',tr('Quadratischer Fehler des Rauschens','Squared noise prediction error')+' = ('+fmt(g)+' − (−1))² = '+fmt(mse));
+ put('recon','x̂₀ = ('+fmt(x)+' − '+fmt(b)+' × ('+fmt(g)+')) / '+fmt(a)+' ≈ '+fmt(y));
+ put('ref','x₀ = 2');put('est','x̂₀ ≈ '+fmt(y));$('est').style.left=((y+2)*12.5)+'%';
+ put('axisTitle',tr('Bildwert','Image value'));put('err',tr('Absoluter Bildfehler','Absolute image error')+' |x̂₀ − x₀| ≈ '+fmt(error));
+ put('play',timer?'Pause':tr('Rauschen erhöhen','Increase noise'));put('exact',tr('Exakte Schätzung','Exact estimate'));put('reset',tr('Neustart','Reset'));
+ put('note',tr('Der Faktor b/a verstärkt oder dämpft den Schätzfehler. Hier beträgt er ','The factor b/a scales the estimation error. Here it is ')+fmt(b/a)+tr('. Die Rechnung zeigt eine einzelne Stufe mit frei gewählter Schätzung. Kein Netz wird ausgeführt. Angezeigte Werte sind gerundet.','. This is a single step with a manually chosen estimate. No network runs here. Displayed values are rounded.'));
+}
+function stop(){clearInterval(timer);timer=null}
+$('lang').onclick=()=>{en=!en;show()};
+$('b').oninput=$('g').oninput=()=>{stop();show()};
+$('reset').onclick=()=>{stop();$('b').value=.6;$('g').value=-.5;show()};
+$('exact').onclick=()=>{stop();$('g').value=-1;show()};
+$('play').onclick=()=>{if(timer){stop();show();return}let i=Math.round(100*Number($('b').value));if(i>=95){i=0;$('b').value=0}timer=setInterval(()=>{$('b').value=++i/100;if(i>=95)stop();show()},130);show()};
+show();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

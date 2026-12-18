@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Anhang C</title>
+<style>
+*{box-sizing:border-box}body{font:1rem/1.53 system-ui,sans-serif;background:#f2f6fa;color:#182838;margin:0}main{max-width:49rem;margin:auto;padding:clamp(1rem,4vw,2rem)}header{display:flex;align-items:center;justify-content:space-between;gap:1rem}.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:.81rem;font-weight:800;color:#1d5ca6}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.13}h2{font-size:1.35rem}button{font:inherit;font-weight:650;background:white;color:#182838;border:1px solid #6f8796;border-radius:.48rem;min-height:44px;padding:.3rem .75rem;cursor:pointer}button:focus-visible{outline:3px solid #9a5700;outline-offset:3px}button[aria-disabled=true]{opacity:.48;cursor:default}#play{background:#173153;color:white}section{margin-top:1rem;background:white;border:1px solid #bacbd8;border-radius:.75rem;padding:clamp(.65rem,3vw,1.3rem)}h1,h2,p{margin:0 0 .65rem}nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid #176a60;background:#ecf5f2;padding:.65rem;font-size:1.05rem;margin-bottom:0}svg{display:block;width:min(100%,36rem);height:auto;margin:.4rem auto}.diagram{max-width:34rem;margin:auto}.cells{display:grid;grid-template-columns:repeat(4,minmax(1.5rem,3.8rem));gap:.25rem;justify-content:center}.cells span,.tile{border:2px solid #1d5ca6;border-radius:.4rem;padding:.3rem;text-align:center;font-weight:750}.cells span:nth-child(4n+3),.cells span:nth-child(4n+4),.tile:last-child{border-color:#176a60}.on{background:#bed5e8}.pair{display:flex;gap:.7rem;align-items:center;justify-content:center;flex-wrap:wrap}.tile{min-width:6rem}.meter{font-weight:750;color:#1d5ca6}progress{width:100%;height:.65rem;accent-color:#176a60}table{border-collapse:collapse;margin:auto}td,th{padding:.32rem .55rem;text-align:center;border:1px solid #9eb4c5}td.hit{background:#dcefe9;font-weight:700}.patches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.patch{text-align:center;border-top:4px solid #1d5ca6;padding-top:.45rem}.patch:last-child{border-color:#176a60}.pixels{display:grid;grid-template-columns:repeat(2, minmax(44px,3.8rem));gap:4px;justify-content:center;margin:.45rem auto}.pixels button[aria-pressed=true]{background:#1d5ca6;color:white}.patch:last-child button[aria-pressed=true]{background:#176a60}.patch p{font-variant-numeric:tabular-nums;line-height:1.35}.result{background:#e8f4f1;font-weight:bold;padding:.3rem}.pos{color:#884900}#numbers{font-family:inherit}</style></head>
+<body><main><header><p class="eyebrow" id="mark">Anhang C</p><button id="lang" type="button" lang="en">English</button></header><h1 id="title"></h1>
+<noscript>JavaScript erforderlich, kein Internetzugang nötig. / JavaScript is required; internet access is not.</noscript>
+<section aria-labelledby="heading"><p class="meter" id="step" role="status" aria-atomic="true"></p><progress id="progress"></progress><h2 id="heading"></h2><p id="desc"></p><div id="viz" class="diagram" ></div><pre id="numbers"></pre></section>
+<nav id="controls" aria-label="Steuerung"><button id="back" type="button">Zurück</button><button id="next" type="button">Weiter</button><button id="play" type="button">Abspielen</button><button id="reset" type="button">Neustart</button></nav>
+</main><script>
+const $=id=>document.getElementById(id);
+let step=0,en=false,timer=null;
+const tr=(de,eng)=>en?eng:de,initial=()=>[[1,1,0,0],[0,0,1,1]];
+let patches=initial();
+function avg(p){return [(p[0]+p[1])/2,(p[2]+p[3])/2]}
+function num(n){return String(n).replace('.',en?'.':',')}
+function vec(v){return '('+v.map(num).join('; ')+')'}
+function stop(){clearInterval(timer);timer=null}
+function show(){
+ document.documentElement.lang=en?'en':'de';
+ const put=(id,a,b)=>$(id).textContent=tr(a,b);
+ put('title','Vom Pixel zur Eingabematrix','From pixels to the input matrix');document.title=$('title').textContent;
+ put('mark','Anhang C.2','Appendix C.2');put('lang','English','Deutsch');$('lang').lang=en?'de':'en';
+ put('step','Schritt '+(step+1)+' von 5','Step '+(step+1)+' of 5');
+ $('progress').max=5;$('progress').value=step+1;$('progress').setAttribute('aria-label',$('step').textContent);
+ const labels=[['Zwei Bildausschnitte','Two patches'],['Pixel zeilenweise lesen','Read each patch row by row'],['Mit W multiplizieren','Multiply by W'],['Position addieren','Add position'],['Patches vertauschen','Swap patches']];
+ put('heading',...labels[step]);
+ const desc=[['Klicken Sie auf ein Pixel, um zwischen 0 und 1 zu wechseln. Das geht auch in allen weiteren Schritten.','Click any pixel to switch between 0 and 1 at any step.'],['Erst die obere Reihe, dann die untere. Jeder Patch ergibt eine Zeile von P.','Read the top row first, then the bottom row. Each patch gives one row of P.'],['W bildet je einen Mittelwert pro Pixelreihe. Probieren Sie oben links (1; 0) und (0; 1) aus.','W averages each pixel row. Try (1; 0) and (0; 1) in the top row of the left patch.'],['Die Positionsvektoren sind hier frei gewählt. Im ursprünglichen ViT werden sie gelernt.','These position vectors are illustrative. The original ViT learns them.'],['Vergleichen Sie mit Schritt 4. Die Pixel wechseln die Seite, die Positionsvektoren bleiben am Platz.','Compare with step 4. Pixels change sides while position vectors stay in place.']];
+ put('desc',...desc[step]);let rows=[];
+ $('viz').innerHTML='<div class="patches">'+[0,1].map(i=>{
+ const j=step===4?1-i:i,p=patches[j],v=avg(p),pos=i?[0,.1]:[.1,0],x=v.map((a,k)=>a+pos[k]);
+ rows.push(step<2?p:step===2?v:x);
+ let name=i?tr('Rechts','Right'):tr('Links','Left');
+ let h='<div class="patch"><strong>'+name+' · '+(j?'B':'A')+'</strong><div class="pixels">';
+ p.forEach((a,k)=>{h+='<button id="p'+i+k+'" aria-label="'+name+' Pixel '+(k+1)+'" aria-pressed="'+!!a+'">'+a+'</button>'});
+ h+='</div>';
+ if(step>=1)h+='<p>'+vec(p)+'</p>';
+ if(step===2)for(let k of [0,2])h+='<p>('+p[k]+' + '+p[k+1]+') / 2 = '+num(v[k/2])+'</p>';
+ if(step>=2)h+='<p>'+vec(v)+'</p>';
+ if(step>=3)h+='<p class="pos">+ '+vec(pos)+'</p><p class="result">= '+vec(x)+'</p>';
+ return h+'</div>'}).join('')+'</div>';
+ for(let i of [0,1])for(let k=0;k<4;k++){const id='p'+i+k;$(id).onclick=()=>{stop();patches[step===4?1-i:i][k]^=1;show();$(id).focus()}}
+ $('numbers').textContent=step===0?tr('1 = markiert · 0 = weiß','1 = marked · 0 = white'):(step===1?'P':step===2?'PW':'X')+'\n'+rows.map(vec).join('\n');
+ put('back','Zurück','Back');put('next','Weiter','Next');put('play',timer?'Pause':'Abspielen',timer?'Pause':'Play');put('reset','Neustart','Reset');
+ $('controls').setAttribute('aria-label',tr('Steuerung','Controls'));
+ $('back').disabled=step===0;$('next').disabled=step===4;
+}
+$('back').onclick=()=>{stop();step=Math.max(0,step-1);show()};
+$('next').onclick=()=>{stop();step=Math.min(4,step+1);show()};
+$('reset').onclick=()=>{stop();patches=initial();step=0;show()};
+$('lang').onclick=()=>{en=!en;show()};
+$('play').onclick=()=>{if(timer)stop();else{if(step===4)step=0;timer=setInterval(()=>{if(++step===4)stop();show()},4500)}show()};
+show();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Flow Matching</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#182838;font:1rem/1.5 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}header{color:#1d5ca6;font-weight:750;letter-spacing:.07em;text-transform:uppercase}h1{font-size:clamp(1.55rem,4.5vw,2.1rem);line-height:1.15;margin:.65rem 0}section,button{background:white;border:1px solid #bacbd8;border-radius:.7rem}button{font:inherit;letter-spacing:normal;color:#173153;font-weight:600;cursor:pointer;padding:.48rem .7rem;min-height:44px}button:hover{background:#e2eef9}section{padding:clamp(.7rem,3vw,1.3rem)}p{margin:.65rem 0 1rem}.flow{display:grid;grid-template-columns:1fr .8fr 1fr;gap:.4rem;text-align:center;align-items:end;font-size:clamp(.78rem,2.9vw,1rem);font-weight:650}.pair,.code{display:flex;height:clamp(62px,13vw,94px);margin-top:.45rem;align-items:stretch;border:2px solid #48627b;border-radius:.55rem;overflow:hidden}.pair span,.code{justify-content:center;align-items:center;font-size:clamp(1rem,3vw,1.3rem);font-variant-numeric:tabular-nums}.pair span{width:50%;display:flex}.code{background:#e0f3ed;border-color:#176a60;color:#12554b}.row{margin-top:1rem}.row label{flex:1;min-width:110px;font-weight:600}input[type=range]{width:100%;margin:0;height:32px}input{accent-color:#1d5ca6}input[type=checkbox]{width:1.15em;height:1.15em;vertical-align:middle}nav{justify-content:flex-start;margin:.75rem 0}.calc{background:#f1f5fa;padding:.8rem;border-left:4px solid #1d5ca6;line-height:1.85;font-variant-numeric:tabular-nums}#note{margin-bottom:0}#play{background:#173153;color:white}button:focus-visible,input:focus-visible{outline:3px solid #b46500}
+select{display:block;font:inherit;width:100%;padding:.4rem;border:1px solid #7991a5;border-radius:.4rem;background:white;color:#182838}.row{margin:0}.row label{min-width:145px}svg{display:block;width:100%;height:auto}.legend{display:flex;justify-content:center;gap:1.2rem;font-weight:bold;font-size:.95rem}#actual{color:#176a60}#approx{color:#a44913}button:disabled{opacity:.5}#result{color:#164d82}#summary{margin:.5rem 0}nav{margin-bottom:0}h1{font-size:clamp(1.35rem,4vw,2rem)}</style></head>
+<body><main>
+<header><span id="tag"></span><button id="lang">English</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<section><div class="row"><label><span id="model"></span><select id="mode"><option id="fixed" value="0"></option><option id="rising" value="1"></option></select></label>
+<label><span id="steps"></span><select id="n"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label></div>
+<p id="summary"></p>
+<div class="legend"><span id="actual"></span><span id="approx"></span></div>
+<svg viewBox="0 0 600 270" id="plot" role="img"></svg>
+<div class="calc" aria-live="polite"><strong id="step"></strong><div id="math"></div><div id="result"></div></div>
+<nav><button id="back"></button><button id="next"></button><button id="play"></button><button id="reset"></button></nav>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
+let en=false,timer=null,i=0;
+const tr=(a,b)=>en?b:a,fmt=v=>String(v).replace('-', '−').replace('.',tr(',','.'));
+function run(n,rise){
+ const data=[];let z=-1;
+ for(let k=0;k<=n;k++){let t=k/n,v=rise?1+4*t:3;data.push({t,v,z,exact:rise?-1+t+2*t*t:-1+3*t});z+=v/n}return data
+}
+function show(){
+ document.documentElement.lang=en?'en':'de';$('lang').lang=en?'de':'en';put('lang',tr('English','Deutsch'));put('tag',tr('Anhang C.6','Appendix C.6'));
+ document.title=tr('Zwei Wege zum selben Endwert','Two paths to the same endpoint');put('title',document.title);
+ put('intro',tr('Start bei −1, exakter Endwert 2. Das Euler-Verfahren verwendet für jeden Schritt die Geschwindigkeit am Anfang des Intervalls.','Start at −1, exact endpoint 2. Euler uses the velocity at the start of each interval.'));
+ put('model',tr('Geschwindigkeit','Velocity'));put('fixed',tr('Konstant','Constant')+' · v = 3');put('rising',tr('Zunehmend','Increasing')+' · v = 1 + 4t');put('steps',tr('Schrittzahl','Steps'));
+ const rise=+$('mode').value===1,n=+$('n').value,data=run(n,rise),p=data[i],prev=data[i-1];
+ put('summary',(rise?'z(t) = −1 + t + 2t²':'z(t) = −1 + 3t')+'      ·      Δt = '+fmt(1/n));
+ put('actual',tr('━ Exakte Kurve','━ Exact curve'));put('approx',tr('● Euler-Schritte','● Euler steps'));
+ const X=t=>55+510*t,Y=z=>164-70*z;
+ let g='<g font-family="system-ui,sans-serif" font-size="18" fill="#34495f">';
+ for(let z of [-1,0,1,2])g+='<path d="M55 '+Y(z)+'H565" stroke="#bccbd7"/><text x="42" y="'+(Y(z)+6)+'" text-anchor="end">'+fmt(z)+'</text>';
+ for(let t of [0,.25,.5,.75,1])g+='<path d="M'+X(t)+' 24V234" stroke="#d3dfe9"/><text x="'+X(t)+'" y="260" text-anchor="middle">'+fmt(t)+'</text>';
+ g+='<text x="13" y="22">z</text><text x="584" y="260">t</text></g><path d="M55 234 '+(rise?'Q310 199 565 24':'L565 24')+'" stroke="#176a60" stroke-width="4" fill="none"/>';
+ g+='<path d="M'+X(p.t)+' '+Y(p.exact)+' V'+Y(p.z)+'" stroke="#506379" stroke-dasharray="4 4" stroke-width="2"/>';
+ g+='<polyline fill="none" stroke="#ab4b13" stroke-width="3" stroke-dasharray="6 5" points="'+data.slice(0,i+1).map(q=>X(q.t)+','+Y(q.z)).join(' ')+'"/>';
+ for(let k=0;k<=i;k++)g+='<circle cx="'+X(data[k].t)+'" cy="'+Y(data[k].z)+'" r="'+(k===i?7:4)+'" fill="#ab4b13" stroke="white" stroke-width="1.5"/>';
+ $('plot').innerHTML=g;
+ put('step',tr('Schritt ','Step ')+i+' / '+n+' · t = '+fmt(p.t)+' · z = '+fmt(p.z));
+ put('math',i?'z = '+fmt(prev.z)+' + '+fmt(1/n)+' × '+fmt(prev.v)+' = '+fmt(p.z):tr('Anfangsgeschwindigkeit','Initial velocity')+' = '+fmt(p.v));
+ put('result',tr('Exakter Wert','Exact value')+' = '+fmt(p.exact)+' · '+tr('Abweichung','Absolute error')+' = '+fmt(Math.abs(p.exact-p.z)));
+ $('plot').setAttribute('aria-label',$('step').textContent+' '+$('result').textContent);
+ put('back',tr('Zurück','Back'));put('next',tr('Weiter','Next'));put('play',timer?'Pause':tr('Abspielen','Play'));put('reset',tr('Neustart','Reset'));$('back').disabled=i===0;$('next').disabled=i===n;
+}
+function stop(){clearInterval(timer);timer=null}
+function jump(j){stop();i=Math.max(0,Math.min(j,+$('n').value));show()}
+$('back').onclick=()=>jump(i-1);$('next').onclick=()=>jump(i+1);$('reset').onclick=()=>jump(0);$('mode').onchange=()=>jump(i);$('n').onchange=()=>jump(+$('n').value);
+$('lang').onclick=()=>{en=!en;show()};
+$('play').onclick=()=>{if(timer){stop();show();return}const n=+$('n').value;if(i>=n)i=0;timer=setInterval(()=>{if(++i===n)stop();show()},1100);show()};
+show();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

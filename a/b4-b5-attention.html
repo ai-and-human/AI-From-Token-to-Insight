@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention: Von Q, K und V zur gewichteten Summe</title>
+<style>
+:root {color-scheme:light;--ink:#172e42;--blue:#245895;--teal:#086654;--orange:#864509;--paper:#f4f7fa}
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(12px,4vw,36px);max-width:57rem;color:var(--ink);font:1rem/1.5 system-ui,sans-serif;background:var(--paper)}
+h1{line-height:1.15;margin:.25rem 0 1rem} .eyebrow{font-weight:bold;letter-spacing:.06em;color:var(--blue)}.graphic{border:1px solid #aebccd;border-radius:12px;background:white;overflow:hidden}
+svg{display:block;width:100%;height:auto}svg text{font-family:system-ui,sans-serif;fill:var(--ink)}svg .code{font-family:ui-monospace,monospace} svg .bold{font-weight:bold}svg .sub{font-size:16px}
+.controls{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}button{background:white;border:1px solid #8296a8;border-radius:.5rem;color:var(--ink);padding:.5rem .75rem;min-height:44px;font:inherit;font-weight:650}button[aria-pressed=true]{background:#e2eefb}button:disabled{opacity:.55}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9a570f;outline-offset:3px}
+#progress{color:var(--blue);font-weight:bold}#step-title{margin:.1rem 0}#explanation{margin:.25rem 0 1rem}#numbers{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-left:4px solid var(--teal);padding:.7rem;max-width:100%;font-size:.92rem}label{font-weight:650}select{font:inherit;margin:.2rem .4rem;padding:.4rem}summary{cursor:pointer;font-weight:600}.hint{font-size:.9rem}
+select{max-width:100%} @media(max-width:600px){.graphic{overflow-x:auto}svg{min-width:570px}}</style></head>
+<body><main data-kind="attention"><button id="lang" type="button" aria-label="Switch to English" style="float:right;margin-left:10px">EN</button><div class="eyebrow">ANHANG B · B.6 / B.7</div><h1>Attention: Von Q, K und V zur gewichteten Summe</h1><p>Verfolge eine einzelne Query-Zeile. Der Modus wechselt zwischen beidseitiger und kausaler Selbstaufmerksamkeit sowie Kreuzaufmerksamkeit.</p>
+<p><label for="mode">Rechenweg</label><select id="mode"><option value="bert">BERT · beidseitige Selbstaufmerksamkeit</option><option value="self">GPT · kausale Selbstaufmerksamkeit</option><option value="first">Kreuzaufmerksamkeit · Dogs</option><option value="cross" selected>Kreuzaufmerksamkeit · bark</option><option value="long">Hunde bellen → Dogs are barking (3 × 2)</option></select></p>
+<div class="graphic"><svg id="figure" viewBox="0 0 750 340" role="img" aria-labelledby="visual-title"><title id="visual-title"></title><g id="drawing"></g></svg></div>
+<div class="controls" aria-label="Schrittsteuerung"><button id="back" type="button">Zurück</button><button id="next" type="button">Weiter</button><button id="play" type="button" aria-pressed="false">Abspielen</button><button id="reset" type="button">Neustart</button></div>
+<section aria-live="polite" aria-atomic="true"><div id="progress"></div><h2 id="step-title"></h2><p id="explanation"></p><pre id="numbers"></pre></section>
+<p class="hint">Mit Tab und Eingabe sind alle Schaltflächen bedienbar. Links und rechts wechseln den Schritt, wenn kein Steuerelement ausgewählt ist. Beim Abspielen bewegt sich nichts gleitend; die Darstellung wechselt schrittweise.</p>
+<details><summary>Vereinfachungen und Einordnung</summary><p>Dies ist ein Kopf ohne Positionssignal, Dropout, Bias und Ausgangsprojektion. Im Training können alle bekannten Positionen im kausalen Forward Pass parallel berechnet werden; Loss und Gewichtsänderung sind eigene Schritte. Bei der autoregressiven Inferenz wird pro Folge eine neue Position verarbeitet, und vorhandene K/V können zwischengespeichert werden. Die Kreuzaufmerksamkeit bezieht K/V aus dem Encoder; in einem klassischen Encoder–Decoder ist sie nicht dieselbe Operation wie der maskierte Selbstaufmerksamkeitsblock im Decoder.</p></details>
+<noscript><p>Für die Schrittsteuerung muss JavaScript eingeschaltet sein. Die Datei benötigt keinen Internetzugang.</p></noscript>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id);
+let step=0,timer=null;
+let english=false;
+const tr=(de,en)=>english?en:de;
+const phrases={
+ "ANHANG B · B.6 / B.7": "APPENDIX B · B.6 / B.7",
+ "Attention: Von Q, K und V zur gewichteten Summe": "Attention from Q, K and V to the weighted sum",
+ "Verfolge eine einzelne Query-Zeile. Der Modus wechselt zwischen beidseitiger und kausaler Selbstaufmerksamkeit sowie Kreuzaufmerksamkeit.": "Follow one query row. Switch between bidirectional self-attention, causal self-attention and cross-attention.",
+ "Rechenweg": "Mode",
+ "GPT · kausale Selbstaufmerksamkeit":"GPT · causal self-attention",
+ "BERT · beidseitige Selbstaufmerksamkeit":"BERT · bidirectional self-attention",
+ "Kreuzaufmerksamkeit · Dogs":"Cross-attention · Dogs","Kreuzaufmerksamkeit · bark":"Cross-attention · bark",
+ "Zurück": "Back",
+ "Weiter": "Next",
+ "Abspielen": "Play",
+ "Neustart": "Restart",
+ "Mit Tab und Eingabe sind alle Schaltflächen bedienbar. Links und rechts wechseln den Schritt, wenn kein Steuerelement ausgewählt ist. Beim Abspielen bewegt sich nichts gleitend; die Darstellung wechselt schrittweise.": "Use Tab and Enter to operate the controls. When no control has focus, use the left and right arrow keys to step through the animation. Playback advances one step at a time.",
+ "Vereinfachungen und Einordnung": "Assumptions and context",
+ "Dies ist ein Kopf ohne Positionssignal, Dropout, Bias und Ausgangsprojektion. Im Training können alle bekannten Positionen im kausalen Forward Pass parallel berechnet werden; Loss und Gewichtsänderung sind eigene Schritte. Bei der autoregressiven Inferenz wird pro Folge eine neue Position verarbeitet, und vorhandene K/V können zwischengespeichert werden. Die Kreuzaufmerksamkeit bezieht K/V aus dem Encoder; in einem klassischen Encoder–Decoder ist sie nicht dieselbe Operation wie der maskierte Selbstaufmerksamkeitsblock im Decoder.": "This example uses one head without positional information, dropout, bias or output projection. Training can process known positions in parallel in the causal forward pass. Computing the loss and updating the weights are separate steps. Autoregressive inference handles one new position per sequence and can cache existing keys and values. Cross-attention takes keys and values from the encoder. The decoder also has a separate masked self-attention layer.",
+ "Für die Schrittsteuerung muss JavaScript eingeschaltet sein. Die Datei benötigt keinen Internetzugang.": "Enable JavaScript to step through the animation. No internet connection is required."
+};
+const labels=[];
+function remember(node){
+ if(node.nodeType===3){
+   const key=node.nodeValue.trim();
+   if(Object.hasOwn(phrases,key))labels.push([node,node.nodeValue,node.nodeValue.replace(key,phrases[key])]);
+ }else if(node.nodeName!=="SCRIPT")for(const child of node.childNodes||[])remember(child);
+}
+remember(document.body);
+$("lang").onclick=()=>{
+ stop(); english=!english;
+ for(const [node,de,en] of labels)node.nodeValue=tr(de,en);
+ document.title=tr("Attention: Von Q, K und V zur gewichteten Summe","Attention from Q, K and V to the weighted sum");
+ if(document.documentElement)document.documentElement.lang=tr("de","en");
+ $("lang").textContent=tr("EN","DE");
+ $("lang").setAttribute("aria-label",tr("Switch to English","Auf Deutsch umschalten"));
+ $("play").textContent=tr("Abspielen","Play");
+ if(document.querySelector)document.querySelector(".controls").setAttribute("aria-label",tr("Schrittsteuerung","Step controls"));
+ render();
+};
+const rounded = (x,k=3)=> Number(x).toLocaleString(english?'en-US':'de-DE',{minimumFractionDigits:k,maximumFractionDigits:k});
+const colors={blue:"#245895",teal:"#086654",orange:"#864509",muted:"#697d90",blueBg:"#e5effb",tealBg:"#e2f1e9",orangeBg:"#fbefdc",grayBg:"#eef3f6"};
+function el(name,attrs={},txt){const n=document.createElementNS("http://www.w3.org/2000/svg",name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==undefined)n.textContent=txt;$("drawing").append(n);return n;}
+function txt(x,y,str,size=18,cla="",anchor="start"){return el("text",{x,y,"font-size":size,class:cla,"text-anchor":anchor},str);}
+function rect(x,y,width,height,fill,stroke="none",rx=8){ el("rect",{x,y,width,height,fill,stroke,rx,"stroke-width":2});}
+function line(x1,y1,x2,y2,stroke=colors.muted,dash=""){el("line",{x1,y1,x2,y2,stroke,"stroke-width":2,"stroke-dasharray":dash});}
+function arrow(x1,y1,x2,y2,color=colors.muted){line(x1,y1,x2,y2,color);const a=Math.atan2(y2-y1,x2-x1);for(const q of [-.5,.5])line(x2,y2,x2-10*Math.cos(a+q),y2-10*Math.sin(a+q),color);}
+
+const project = (matrix, weight) => matrix.map(row=>weight[0].map((_,j)=>row.reduce((s,x,k)=>s+x*weight[k][j],0)));
+const X=[[1,0],[0,1],[1,1]], XE=[[2,0],[0,1]];
+const I=[[1,0],[0,1]], Wv=[[2,0],[0,1]];
+const first=()=>$("mode").value==="first";
+const bert=()=>$("mode").value==="bert";
+const isCross=()=>!bert()&&$("mode").value!=="self";
+const calculate=()=>{
+ const src=isCross()?XE:X, queries=project(isCross()?X.slice(0,2):X,I),keys=project(src,I),values=project(src,Wv);
+ const q=queries[first()?0:1],eligible=keys.map((_,j)=>isCross()||bert()||j<=1);
+ const score=keys.map(k=>q.reduce((s,x,j)=>s+x*k[j],0)/Math.SQRT2);
+ const exp=score.map((v,j)=>eligible[j]?Math.exp(v):0), den=exp.reduce((s,v)=>s+v,0);
+ const w=exp.map(v=>v/den), y=values[0].map((_,j)=>values.reduce((s,v,k)=>s+w[k]*v[j],0));
+ return {q,keys,values,eligible,score,w,y};
+};
+const fmt=v=>"["+v.map(x=>rounded(x)).join("; ")+"]";
+const exact=v=>"["+v.join("; ")+"]";
+const mat=m=>"["+m.map(exact).join("; ")+"]";
+const longer=()=>$("mode").value==="long";
+function longRows(){
+ const keys=project(XE,I),values=project(XE,Wv);
+ // Independent teaching queries, chosen to make the weight ratios easy to read.
+ const queries=[[Math.log(9)/Math.SQRT2,0],[0,Math.SQRT2*Math.log(7/3)],[0,Math.SQRT2*Math.log(19)]];
+ return queries.map((q,i)=>{
+  const s=keys.map(k=>(q[0]*k[0]+q[1]*k[1])/Math.SQRT2);
+  const ex=s.map(v=>Math.exp(v)),w=ex.map(v=>v/(ex[0]+ex[1]));
+  const z=q.map((_,j)=>values.reduce((sum,v,n)=>sum+w[n]*v[j],0));
+  return {word:["Dogs","are","barking"][i],q,s,w,z};
+ });
+}
+function longStages(){
+ return [
+ [tr("Zwei Quellwörter","Two source words"),tr("Hunde und bellen liefern die Schlüssel und Werte. Für diese zweite Beispielrechnung wählen wir neue Anfragen. Die Zielwörter sind zur Veranschaulichung vorgegeben.","Hunde and bellen supply the keys and values. This separate example uses new queries. The target words are supplied for illustration."),"K = "+mat(project(XE,I))+"    V = "+mat(project(XE,Wv))],
+ ...longRows().map(({word,q,s,w,z},i)=>[tr("Zielwort ","Target word ")+(i+1)+" · "+word,
+ [tr("Die erste Anfrage gewichtet Hunde mit 90 %.","The first query gives Hunde a weight of 90%."),
+ tr("Für die Verlaufsform brauchen wir hier das Hilfsverb are. Es hat im deutschen Satz kein eigenes Gegenstück.","The progressive form uses the auxiliary are. It has no separate counterpart in the German sentence."),
+ tr("Auch die dritte Anfrage greift auf dieselben zwei Quellpositionen zu. Die Matrix hat jetzt drei Zeilen und zwei Spalten.","The third query uses the same two source positions. The matrix now has three rows and two columns.")][i],
+ "q = "+fmt(q)+"    s = "+fmt(s)+"\nsoftmax(s) = "+fmt(w)+"    z = "+fmt(z)]),
+ [tr("EOS beendet die Ausgabe","EOS ends generation"),tr("Der Dekodierer erzeugt im nächsten Schritt das Endzeichen. Die Matrix zeigt nur die drei sichtbaren Zielwörter. Die Gewichte sind keine Wortwahrscheinlichkeiten.","The decoder emits the end token at the next step. The matrix shows only the three visible target words. Attention weights are not word probabilities."),"Hunde bellen → Dogs are barking  ⟨EOS⟩"]
+ ];
+}
+function drawLong(i){
+ const rows=longRows();
+ const center=(x,y,t,size=19)=>txt(x,y,t,size,"bold","middle");
+ center(374,31,tr("Kreuzaufmerksamkeit · zwei Quellpositionen","Cross-attention · two source positions"),22);
+ center(97,74,tr("Zielwort","Target word"));center(289,74,"Hunde");center(491,74,"bellen");center(664,74,tr("Summe","Sum"));
+ rows.forEach(({word,w},j)=>{
+  const y=88+j*62,show=j<i;
+  if(i===j+1) el("path",{d:"M10 "+(y+24)+" l14 -9 v18Z",fill:"#a02b51"});
+  center(97,y+31,show?word:"…",21);
+  w.forEach((v,n)=>{
+   const x=196+n*202;
+   rect(x,y,186,50,colors.grayBg,"none",6);
+   if(show){
+    rect(x+5,y+35,176*v,9,v>.5?colors.teal:colors.blue,"none",3);
+    center(x+93,y+25,Math.round(v*100)+" %");
+   }
+  });
+  center(664,y+31,show?"100 %":"–");
+ });
+ rect(29,280,692,46,colors.tealBg,colors.teal,7);
+ center(375,310,"Hunde bellen  →  "+(i?rows.slice(0,i).map(r=>r.word).join(" "):"…")+(i===4?"  ⟨EOS⟩":""),21);
+}
+function stagesNow(){
+ if(longer())return longStages();
+ const {q,keys,values,eligible,score,w,y}=calculate();
+ let origins=isCross()?tr("Zwei Quellen: Decoder-Positionen liefern Q, Encoder-Positionen liefern K und V. Die Anfrage gehört zur Zielposition; die Schlüssel gehören zu den Quellpositionen.","Decoder positions provide Q. Encoder positions provide K and V. Each target query is compared with the source keys."):tr("Dieselbe Eingabematrix X liefert Q, K und V. Wir betrachten nur die zweite Anfrage.","The same input matrix X provides Q, K and V. We follow the second query.");
+ return [
+ [tr("Woher kommen die Zeilen?","Where do the rows come from?"),origins,"X = "+mat(isCross()?X.slice(0,2):X)+(isCross()?"\nX(Encoder) = "+mat(XE):"")],
+ [tr("Drei lineare Projektionen","Three linear projections"),tr("Jede Zeile wird mit einer Gewichtsmatrix multipliziert. In diesem Beispiel ändern W_Q und W_K die Werte nicht; W_V verdoppelt die erste Komponente.","Each row is multiplied by a weight matrix. Here W_Q and W_K leave the values unchanged. W_V doubles the first component."),"W_Q = W_K = "+mat(I)+"   W_V = "+mat(Wv)+"\n"+(isCross()?"Q = XW_Q   K = X(Encoder)W_K   V = X(Encoder)W_V":"Q = XW_Q   K = XW_K   V = XW_V")+"\nq₂ = "+exact(q)+"   K = "+mat(keys)+"   V = "+mat(values)],
+ [tr("Scores: Was passt zur Anfrage?","Which keys match the query?"),isCross()?tr("Die gewählte Zielposition berechnet einen Score zu jeder verfügbaren Quellposition. Für dieses Beispiel gibt es kein Padding.","The selected target position scores each source position. This example has no padding."):bert()?tr("Die Anfrage von „bellen“ darf alle drei Positionen berücksichtigen. Auch „laut“ trägt zum Ergebnis bei.","The query at “bark” can attend to all three positions, including “loudly”."):tr("Die zweite Position darf die erste und sich selbst sehen. Die dritte ist zukünftig: Ihr Score wird vor dem Softmax durch −∞ ersetzt.","The second position can see itself and the first position. The third position lies ahead, so its score becomes −∞ before softmax."),tr("d_k = 2   S₂ⱼ = (q₂ · kⱼ) / √2\nS₂ + M₂ (im Kreuzmodus M₂ = 0): [","d_k = 2   S₂ⱼ = (q₂ · kⱼ) / √2\nS₂ + M₂ (M₂ = 0 for cross-attention): [")+score.map((s,j)=>eligible[j]?rounded(s):"−∞").join("; ")+"]"],
+ [tr("Softmax: Gewichte statt Rohwerte","Softmax converts scores to weights"),tr("Softmax wandelt die sichtbaren Scores in Gewichte um, deren Summe eins ergibt. Eine maskierte Position bekommt exakt null.","Softmax turns visible scores into weights that sum to one. A masked position receives a weight of zero."),"A₂ = softmax(S₂ + M₂) = "+fmt(w)+tr("   (Anzeige gerundet)","   (rounded)")],
+ [tr("Gewichtete Summe der Werte","Weighted sum of values"),tr("Wir mischen die Zeilen von V, nicht die Schlüsselzeilen. Das Ergebnis ist ein neuer Vektor für die gewählte Position.","The weights multiply rows of V. The sum gives a new vector for the selected position."),"Z = AV\nz₂ = Σⱼ A₂ⱼ vⱼ = "+fmt(y)+tr("   (Anzeige gerundet)","   (rounded)")]
+ ];
+}
+function draw(i){
+ if(longer())return drawLong(i);
+ const c=calculate(),cross=isCross();
+ txt(33,38,cross?(first()?"Dogs":"bark"):tr("bellen · Pos. 2","bark · pos. 2"),23,"bold");
+ rect(32,59,182,72,colors.blueBg,colors.blue);
+ txt(48,88,(i===0?tr("Eingabe x","Input x"):tr("Anfrage q","Query q"))+(first()?"₁":"₂"),20,"bold");
+ txt(48,115,exact(c.q),18,"code");
+ txt(247,38,cross?tr("Quellpositionen","Source positions"):tr("Positionen desselben Satzes","Positions in the same sentence"),22,"bold");
+ c.keys.forEach((k,j)=>{
+  const x=246+158*j, ok=c.eligible[j], bg=i>=2&&!ok?colors.grayBg:colors.tealBg;
+  rect(x,60,145,115,bg,i>=2&&!ok?colors.muted:colors.teal);
+  txt(x+11,88,cross?["Hunde","bellen"][j]:tr(["Hunde","bellen","laut"][j],["Dogs","bark","loudly"][j]),17,"bold");
+  if(i>=1){txt(x+11,117,"k"+["₁","₂","₃"][j]+" = "+exact(k),17,"code");txt(x+11,147,"v"+["₁","₂","₃"][j]+" = "+exact(c.values[j]),17,"code");}
+  if(i>=2){arrow(x+72,179,x+72,204,ok?colors.teal:colors.muted);txt(x+72,224,ok?"s: "+rounded(c.score[j]):"s: −∞",17,"code","middle");}
+  if(i>=3)txt(x+72,252,ok?"a: "+rounded(c.w[j]):"a: 0",17,"code","middle");
+ });
+ arrow(216,95,241,95,colors.blue);
+ if(!cross){
+  txt(32,176,bert()?"BERT":"GPT",21,"bold");
+  txt(32,202,bert()?tr("beidseitig","bidirectional"):tr("kausal","causal"),18);
+  if(i>=2)txt(32,232,bert()?tr("3 von 3 sichtbar","3 of 3 visible"):tr("2 von 3 sichtbar","2 of 3 visible"),17);
+ }
+ if(i===4){rect(246,272,461,49,colors.orangeBg,colors.orange);txt(263,303,(first()?"z₁ = ":"z₂ = ")+fmt(c.y),22,"bold");}
+}
+
+function render(){
+  const stages=stagesNow();
+  step=Math.min(step,stages.length-1);
+  const [title,desc,nums]=stages[step].map(s=>first()?s.replaceAll("₂","₁"):s);
+  $("drawing").replaceChildren();
+  $("visual-title").textContent=title+" – "+desc;
+  draw(step);
+  $("progress").textContent=tr("Schritt ","Step ")+(step+1)+tr(" von "," of ")+stages.length;
+  $("step-title").textContent=title;
+  $("explanation").textContent=desc;
+  $("numbers").textContent=nums;
+  $("back").disabled=step===0;
+  $("next").disabled=step===stages.length-1;
+}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textContent=tr("Abspielen","Play");$("play").setAttribute("aria-pressed","false");}
+function move(amount){step=Math.max(0,Math.min(stagesNow().length-1,step+amount));render();}
+function restart(){stop();step=0;render();}
+$("back").onclick=()=>{stop();move(-1);};
+$("next").onclick=()=>{stop();move(1);};
+$("reset").onclick=restart;
+$("play").onclick=()=>{
+ if(timer!==null){stop();return;}
+ if(step===stagesNow().length-1){step=0;render();}
+ $("play").textContent="Pause";$("play").setAttribute("aria-pressed","true");
+ timer=setInterval(()=>{move(1);if(step===stagesNow().length-1)stop();},longer()?3200:2000);
+};
+document.addEventListener("keydown",ev=>{
+ if(ev.target!==document.body || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey)return;
+ if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();stop();move(ev.key==="ArrowLeft"?-1:1);}
+});
+if(typeof location!=="undefined" && location.hash==="#bert")$("mode").value="bert";
+let wasLong=longer();
+$("mode").onchange=()=>{stop();if(wasLong!==longer())step=0;wasLong=longer();render();};
+render();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>
