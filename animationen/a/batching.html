@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Continuous Batching</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f8;color:#182838;font:1rem/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:48rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}header{color:#1d5ca6;font-weight:750;letter-spacing:.07em;text-transform:uppercase}h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:.65rem 0}section,button{background:white;border:1px solid #bacbd8;border-radius:.65rem}button{font:inherit;letter-spacing:normal;color:#173153;font-weight:600;cursor:pointer;padding:.48rem .7rem;min-height:44px}button:hover{background:#e2eef9}section{padding:clamp(.7rem,3vw,1.3rem)}p{margin:.65rem 0 1rem}input{width:100%;margin:0;height:32px;accent-color:#1d5ca6}nav{justify-content:flex-start;margin:.75rem 0}button:focus-visible,input:focus-visible{outline:3px solid #9a5700}label{font-weight:600}.track{display:flex;height:1.5rem;border-radius:.3rem;overflow:hidden;background:#dfe6ed;margin:.4rem 0}.blue{background:#1d5ca6}.green{background:#176a60}#status{background:#e7f6ef;color:#135b51;padding:.75rem;border-radius:.4rem;font-weight:650}#status.cut{background:#fff1dd;color:#873e09}#total{font-weight:bold;border-top:1px solid #bacbd8;padding-top:.45rem;margin-top:.4rem}#legend{font-size:.92rem}h2{font-size:1.1rem;margin:1rem 0 .4rem}output{color:#1d5ca6;font-weight:bold}small{display:block;color:#465b71}select{font:inherit;background:white;color:#173153;border:1px solid #6f8796;border-radius:.5rem;padding:.45rem}.row{margin:.25rem 0}.track{height:2rem}#legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.3rem}.key{display:inline-block;width:.8rem;height:.8rem;border-radius:.2rem;margin-right:.35rem}#legend strong{display:block;font-size:1.02rem}#formula{font-weight:600}#hint{margin:.5rem 0}#status{margin:.8rem 0}#reset{color:white;background:#173153}#track{position:relative}#mark{position:absolute;height:100%;border-left:3px dashed #971f1f}#ram,#math{font-weight:600}#ram{background:#edf3f8;padding:.5rem}#legend{gap:.4rem}#status{font-weight:700}#place{max-width:100%}select{max-width:100%}#keys,#vals{min-width:7rem}.grid{display:grid;grid-template-columns:1.6rem repeat(9,1fr);gap:3px;text-align:center;align-items:center;margin:1rem 0}.grid span{padding:.45rem 0;background:#edf3f8;border-radius:.32rem}.grid .a,.grid .b,.grid .c{background:#1d5ca6;color:white;font-weight:bold}.grid .b{background:#176a60}.grid .c{background:#754196}.grid .now{outline:2px solid #142b40;outline-offset:-1px}.grid .wait{background:#ffe5bd;color:#773900}nav button:first-child{background:#1d5ca6;color:white}button:disabled{opacity:.5}#status{min-height:5rem}
+</style></head><body><main>
+<header>D.6 · Continuous Batching<button id="lang"></button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<section><div class="row"><label for="slots" id="label"></label><select id="slots"><option>1</option><option selected>2</option><option>3</option></select></div>
+<div class="grid" id="chart"></div><small id="key"></small>
+<nav><button id="play"></button><button id="next"></button><button id="reset"></button></nav>
+<div id="status" aria-live="polite"></div><h2 id="memory"></h2><small id="note"></small></section><p id="end"></p>
+<script>
+const $=id=>document.getElementById(id);
+let en=false,t=0,timer=null,steps=[];
+const tr=(de,eng)=>en?eng:de;
+function schedule(n){
+ const sizes=[5,2,2],left=sizes.slice(),rows=[];
+ while(left.some(Boolean)){
+ let free=n;
+ rows.push(left.map((x,i)=>!x ? 0 : free-- > 0 ? sizes[i] - (--left[i]) : -1))
+ }
+ return rows
+}
+function draw(){
+ document.documentElement.lang=en?'en':'de';
+ const n=+$('slots').value;
+ steps=schedule(n);
+ $('lang').textContent=tr('English','Deutsch');
+ $('title').textContent=tr('Wann kommt C an die Reihe?','When does C get a turn?');
+ $('intro').textContent=tr('Drei Anfragen warten in der Reihenfolge A, B, C. Für A fehlen noch fünf Ausgabetoken, für B und C jeweils zwei. Vergleichen Sie einen, zwei und drei Plätze.','Three requests are queued in order A, B, C. A needs five more output tokens, B and C need two each. Compare one, two and three slots.');
+ $('label').textContent=tr('Verfügbare Plätze','Available slots');
+ let html='<b></b>';
+ for(let i=1;i<=9;i++)html+='<b>'+(i<=steps.length?i:'')+'</b>';
+ for(let j=0;j<3;j++){
+ html+='<b>'+'ABC'[j]+'</b>';
+ for(let i=0;i<9;i++){
+ let v=i<t?steps[i][j]:0;
+ html+='<span class="'+(v>0?'abc'[j]:v<0?'wait':'')+(i===t-1?' now':'')+'">'+(v<0?'…':v||'&nbsp;')+'</span>'
+ }}
+ $('chart').innerHTML=html;
+ $('key').textContent=tr('Spalte = Dekodierschritt · Zahl im Feld = laufende Tokennummer der Antwort · … = wartet','Column = decoding step · Cell number = token index in that response · … = waiting');
+ $('play').textContent=timer?'Pause':t===steps.length?tr('Wiederholen','Replay'):tr('Start','Play');
+ $('next').textContent=tr('Ein Schritt','Step');$('next').disabled=t===steps.length;
+ $('reset').textContent=tr('Zurücksetzen','Reset');
+ let active='ABC'.split('').filter((_,j)=>t&&steps[t-1][j]>0).join(' + ');
+ $('status').textContent=tr('Schritt ','Step ')+t+' / '+steps.length+' · '+(t===steps.length?tr('Alle neun Token sind erzeugt.','All nine tokens generated.'):!t?tr('Bereit.','Ready.'):active+(n===2&&t===2?tr(' · B ist fertig. C rückt nach.',' · B is done. C takes its slot.'):n===2&&t===3?tr(' · A läuft weiter, C beginnt.',' · A continues, C starts.'):''));
+ $('memory').textContent=tr('KV-Cache bei voller Belegung','KV cache at full capacity')+' · '+n+' × 384 MiB = '+n*384+' MiB';
+ $('note').textContent=tr('Wie in D.5 mit 8 192 Positionen je Platz und f16. Die Modellgewichte liegen einmal vor.','As in D.5 with 8,192 positions per slot and f16. One shared copy of the model weights.');
+ $('end').textContent=tr('Vereinfachtes Beispiel ohne Eingabeverarbeitung. Jeder aktive Platz liefert pro Schritt ein Token. Die Dauer eines Schritts kann sich mit der Belegung ändern.','Simplified example omitting prompt processing. Each active slot produces one token per step. Step duration may vary with occupancy.');
+}
+function stop(){clearInterval(timer);timer=null}
+function advance(){if(t<steps.length)t++;if(t===steps.length)stop();draw()}
+$('lang').onclick=()=>{en=!en;draw()};
+$('slots').onchange=$('reset').onclick=()=>{stop();t=0;draw()};
+$('next').onclick=()=>{stop();advance()};
+$('play').onclick=()=>{if(timer)stop();else{if(t===steps.length)t=0;timer=setInterval(advance,1100);advance()}draw()};
+draw()
+</script></main><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

@@ -6,7 +6,7 @@ Die Installation erfolgt ohne Administratorrechte in einer separaten Python-3.12
 
 Für die Installation sind weder Git noch GitHub Desktop erforderlich. Das gesamte Repository muss heruntergeladen werden, damit auch die Notebooks und die zugehörigen Installationsdateien verfügbar sind.
 
-1. Die [GitHub-Projektseite des LLM-Lehrbuchs](https://github.com/ai-and-human/AI-From-Token-to-Insight) öffnen. Eine GitHub-Anmeldung ist nicht erforderlich.
+1. Die [GitHub-Projektseite des LLM-Lehrbuchs](https://github.com/ai-and-human/AI-From-Token-to-Insight) öffnen.
 2. Auf die grüne Schaltfläche **Code** klicken und **Download ZIP** auswählen.
 3. Die ZIP-Datei vollständig entpacken, unter Windows beispielsweise im Explorer über **Alle extrahieren…**. Als Speicherort eignet sich der Ordner Downloads oder ein beliebiger eigener Ordner.
 4. Den entpackten Ordner `AI-From-Token-to-Insight-main` öffnen. Darin befinden sich unter anderem die Ordner `installation` und `notebooks`. Die Ordnerstruktur muss erhalten bleiben.
@@ -54,11 +54,9 @@ Die Bibliotheken befinden sich in .venv; die Notebooks werden aus dem Repository
 4. Das gewünschte Kapitel-Notebook (Dateiendung `.ipynb`) doppelt anklicken. Falls nach einem Kernel gefragt wird, den zur installierten Python-Umgebung gehörenden Python-Kernel auswählen.
 5. Eine Zelle auswählen und mit **Umschalt + Enter** (Shift + Enter) ausführen. Die Ergebnisse erscheinen unter der Zelle. Zellen in der vorgesehenen Reihenfolge ausführen; mit **Strg + S** speichern. Bei Bedarf siehe [Notebook-Anleitung und Bibliotheken](../notebooks/README.md).
 
-<a id="pip-nachinstallieren"></a>
-
 ### pip bei einer bestehenden Installation nachinstallieren
 
-**Korrektur vom 14. Dezember 2026:** Die Installationsskripte installieren jetzt auch `pip` über die gemeinsame Datei `requirements.txt`. Bei älteren, mit uv erstellten Python-Umgebungen kann pip fehlen; dann meldet der Notebook-Befehl `%pip` den Fehler „No module named pip“.
+Die Installationsskripte installieren inzwischen auch das Paket `pip` über die gemeinsame Datei `requirements.txt`. Bei älteren, mit uv erstellten Python-Umgebungen kann `pip` fehlen; dann meldet der Notebook-Befehl `%pip` den Fehler „No module named pip“.
 
 In diesem Fall im geöffneten Notebook mit dem gewünschten Python-Kernel eine neue Codezelle ausführen:
 
@@ -72,7 +70,7 @@ subprocess.run(
 )
 ```
 
-Anschließend in einer weiteren Zelle mit `%pip --version` prüfen, ob pip verfügbar ist. Eine Neuinstallation ist nicht erforderlich. Falls uv nicht gefunden wird, den uv-Suchpfad (PATH) prüfen und JupyterLab neu starten.
+Danach in einer weiteren Codezelle mit `%pip --version` prüfen, ob pip verfügbar ist. Die Installationsbefehle der Kapitel können anschließend wie gewohnt verwendet werden. Die bestehende Python-Umgebung muss nicht neu erstellt werden. Falls uv nicht gefunden wird, JupyterLab nach Überprüfung des uv-Suchpfads (PATH) neu starten.
 
 ### JupyterLab beenden
 

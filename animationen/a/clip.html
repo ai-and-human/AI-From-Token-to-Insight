@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Anhang C</title>
+<style>
+*{box-sizing:border-box}body{font:1rem/1.53 system-ui,sans-serif;background:#f2f6fa;color:#182838;margin:0}main{max-width:49rem;margin:auto;padding:clamp(1rem,4vw,2rem)}header{display:flex;align-items:center;justify-content:space-between;gap:1rem}.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:.81rem;font-weight:800;color:#1d5ca6}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.13}h2{font-size:1.35rem}button{font:inherit;font-weight:650;background:white;color:#182838;border:1px solid #6f8796;border-radius:.48rem;min-height:44px;padding:.3rem .75rem;cursor:pointer}button:focus-visible{outline:3px solid #9a5700;outline-offset:3px}button[aria-disabled=true]{opacity:.48;cursor:default}#play{background:#173153;color:white}section{margin-top:1rem;background:white;border:1px solid #bacbd8;border-radius:.75rem;padding:clamp(.65rem,3vw,1.3rem)}h1,h2,p{margin:0 0 .65rem}nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid #176a60;background:#ecf5f2;padding:.65rem;font-size:1.05rem;margin-bottom:0}svg{display:block;width:min(100%,36rem);height:auto;margin:.4rem auto}.diagram{max-width:34rem;margin:auto}.cells{display:grid;grid-template-columns:repeat(4,minmax(1.5rem,3.8rem));gap:.25rem;justify-content:center}.cells span,.tile{border:2px solid #1d5ca6;border-radius:.4rem;padding:.3rem;text-align:center;font-weight:750}.cells span:nth-child(4n+3),.cells span:nth-child(4n+4),.tile:last-child{border-color:#176a60}.on{background:#bed5e8}.pair{display:flex;gap:.7rem;align-items:center;justify-content:center;flex-wrap:wrap}.tile{min-width:6rem}.meter{font-weight:750;color:#1d5ca6}progress{width:100%;height:.65rem;accent-color:#176a60}table{border-collapse:collapse;margin:auto}td,th{padding:.32rem .55rem;text-align:center;border:1px solid #9eb4c5}td.hit{background:#dcefe9;font-weight:700}label{display:block;margin:.7rem 0;font-weight:600}input[type=range]{width:100%;accent-color:#176a60}input[type=checkbox]{width:1.15rem;height:1.15rem;vertical-align:middle;accent-color:#176a60}.bar{height:.85rem;background:#edf1f5;border-radius:4px;overflow:hidden}.bar div{height:100%;background:#20639b}.entry{margin:.65rem 0}.entry b{float:right;margin-left:.4rem;color:#174e7a}.entry:last-child .bar div{background:#176a60}pre{font:1rem/1.5 system-ui}table{width:100%;font-variant-numeric:tabular-nums}th{overflow-wrap:anywhere}button:disabled{opacity:.5}#viz{max-width:100%}output{color:#176a60}</style></head>
+<body><main><header><p class="eyebrow" id="mark">Anhang C</p><button id="lang" type="button" lang="en">English</button></header><h1 id="title"></h1>
+<noscript>JavaScript erforderlich, kein Internetzugang nötig. / JavaScript is required; internet access is not.</noscript>
+<section aria-labelledby="heading"><p class="meter" id="step" role="status" aria-atomic="true"></p><progress id="progress"></progress><h2 id="heading"></h2><p id="desc"></p><div id="viz" class="diagram" ></div><div id="options" hidden><label><input id="third" type="checkbox"> <span id="adding"></span></label><label><span id="factor"></span> <output id="value" for="scale"></output><input type="range" min="1" max="30" value="10" id="scale"></label></div><pre id="numbers"></pre></section>
+<nav id="controls" aria-label="Steuerung"><button id="back" type="button">Zurück</button><button id="next" type="button">Weiter</button><button id="play" type="button">Abspielen</button><button id="reset" type="button">Neustart</button></nav>
+</main><script>
+const el=id=>document.getElementById(id);
+let step=0,en=false,timer=null;
+const tr=(a,b)=>en?b:a;
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',en?'.':',');
+function stop(){clearInterval(timer);timer=null}
+function show(){
+ document.documentElement.lang=en?'en':'de';
+ const put=(id,t)=>el(id).textContent=t;
+ const dog=tr('Hund','Dog'),cat=tr('Katze','Cat'),photo=tr('Foto','Photo');
+ const names=en?['A dog stands by the garden gate.','A cat sits by the window.','A dog lies on a blanket.']:['Ein Hund steht am Gartentor.','Eine Katze sitzt am Fenster.','Ein Hund liegt auf einer Decke.'];
+ const headings=en?['Two encoders','Compare the dog photo','Read rows and columns','How much weight does each sentence get?']:['Zwei Encoder','Das Hundefoto vergleichen','Zeilen und Spalten lesen','Wie viel Gewicht erhält jeder Satz?'];
+ const descriptions=en?['Each image and sentence has a unit vector. The numbers are illustrative.','The dot product of two unit vectors equals their cosine similarity.','Read across to find a sentence for a photo. Read down to find a photo for a sentence.','Keep the dog photo fixed. Add another description with the same similarity as the first, then vary the scale.']:['Jedes Bild und jeder Satz erhält einen Vektor der Länge 1. Die Zahlen sind frei gewählt.','Bei Vektoren der Länge 1 ergibt das Skalarprodukt die Kosinusähnlichkeit.','Suchen Sie in einer Zeile den passenden Satz zum Foto und in einer Spalte das passende Foto zum Satz.','Das Hundefoto bleibt gleich. Ergänzen Sie einen Satz mit derselben Ähnlichkeit wie der erste und verändern Sie die Skala.'];
+ document.title=tr('Welcher Text passt zum Foto?','Which text matches the photo?');put('title',document.title);put('mark',tr('Anhang C.3','Appendix C.3'));put('lang',tr('English','Deutsch'));el('lang').lang=en?'de':'en';
+ put('heading',headings[step]);put('desc',descriptions[step]);put('step',tr('Schritt ','Step ')+(step+1)+' / 4');el('progress').max=4;el('progress').value=step+1;el('progress').setAttribute('aria-label',el('step').textContent);
+ let viz='',note='';
+ const a=fmt(.8),b=fmt(.6),vec=(u,v)=>'('+u+'; '+v+')';
+ el('options').hidden=step!==3;
+ if(step===0){
+ viz='<table><tr><th></th><th>'+photo+'</th><th>Text</th></tr><tr><th>'+dog+'</th><td>(1; 0)</td><td>'+vec(a,b)+'</td></tr><tr><th>'+cat+'</th><td>(0; 1)</td><td>'+vec(b,a)+'</td></tr></table>';
+ note=names.slice(0,2).join('\n')
+ }else if(step<3){
+ const row=(n,x,y,k)=>'<tr><th>'+n+'</th><td class="'+(k?'':'hit')+'">'+x+'</td><td class="'+(k?'hit':'')+'">'+y+'</td></tr>';
+ viz='<table><tr><th>'+photo+' ↓</th><th>'+tr('Hundetext','Dog text')+'</th><th>'+tr('Katzentext','Cat text')+'</th></tr>'+row(dog,a,b,0)+(step===2?row(cat,b,a,1):'')+'</table>';
+ note=step===1?'1 × '+a+' + 0 × '+b+' = '+a+'\n1 × '+b+' + 0 × '+a+' = '+b:tr('Grün markiert sind die zugehörigen Paare. Die Zahlen sind Ähnlichkeiten.','Green cells mark the matched pairs. The numbers are similarities.')
+ }else{
+ const scale=+el('scale').value,sims=el('third').checked?[.8,.6,.8]:[.8,.6],scores=sims.map(x=>scale*x),weights=scores.map(x=>Math.exp(x)),total=weights.reduce((a,b)=>a+b,0);
+ put('adding',tr('Dritten Satz hinzufügen','Add a third sentence'));put('factor',tr('Skalierungsfaktor','Scale factor'));put('value',scale);
+ viz=weights.map((w,i)=>{const p=100*w/total;return '<div class="entry"><b>'+fmt(p)+' %</b>'+names[i]+'<div class="bar"><div style="width:'+p+'%"></div></div></div>'}).join('');
+ note='Logits = '+scores.map(x=>fmt(x)).join('  ·  ')+'\n'+tr('Anteil des ersten Satzes','First sentence')+' = exp('+fmt(scores[0])+') / ('+scores.map(x=>'exp('+fmt(x)+')').join(' + ')+') ≈ '+fmt(weights[0]/total,3);
+ }
+ el('viz').innerHTML=viz;put('numbers',note);put('back',tr('Zurück','Back'));put('next',tr('Weiter','Next'));put('play',timer?'Pause':tr('Abspielen','Play'));put('reset',tr('Neustart','Reset'));el('controls').setAttribute('aria-label',tr('Steuerung','Controls'));el('back').disabled=step===0;el('next').disabled=step===3;
+}
+function jump(n){stop();step=Math.max(0,Math.min(n,3));show()}
+el('third').onchange=el('scale').oninput=show;
+el('lang').onclick=()=>{en=!en;show()};el('back').onclick=()=>jump(step-1);el('next').onclick=()=>jump(step+1);
+el('reset').onclick=()=>{el('third').checked=false;el('scale').value=10;jump(0)};
+el('play').onclick=()=>{if(timer)stop();else{if(step===3)step=0;timer=setInterval(()=>{if(++step===3)stop();show()},5000)}show()};
+show();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RoPE</title><style>body{margin:0;background:#fff;color:#17283c;font-family:Arial,sans-serif}main{max-width:1230px;margin:auto;padding:16px}button{font:inherit;background:#fff;color:#17283c;border:1px solid #8794a2;border-radius:4px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid #205c9d;outline-offset:3px}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.sliders{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0}.sliders label{display:grid;grid-template-columns:1fr auto;gap:6px;min-width:220px;flex:1;align-items:center}.sliders input{grid-column:1/3;width:100%;accent-color:#205c9d}output{font-variant-numeric:tabular-nums;font-weight:bold}.diagram{overflow-x:auto;border:1px solid #ccd5df;border-radius:6px}.diagram svg{width:100%;min-width:900px;height:auto;display:block}.status{font-weight:bold;font-variant-numeric:tabular-nums;margin:10px 0}p{line-height:1.45}#lang{margin-left:auto}</style></head><body><main><div class="controls"><button id="play">Drehung abspielen</button><button id="shift">Beide Tokenpositionen +1</button><button id="reset">Zurücksetzen</button><button id="lang">English</button></div><div class="sliders"><label><span id="rLabel">Query-Position r</span><output id="rValue" for="r">2</output><input id="r" type="range" min="0" max="7" step="1" value="2"></label><label><span id="sLabel">Key-Position s</span><output id="sValue" for="s">0</output><input id="s" type="range" min="0" max="7" step="1" value="0"></label></div><div class="status" id="status" aria-live="polite"></div><div id="diagram" class="diagram"></div><p id="rule"></p><p id="note"></p><noscript>JavaScript erforderlich / JavaScript required.</noscript></main><script>
+const T={
+de:{title:"RoPE – Positionsinformationen durch Drehung",before:"Vor RoPE",after:"Nach RoPE",shifted:"Beide Tokenpositionen +1",original:"Ausgangsvektoren ohne Drehung",positions:"Query-Position r = ",keyPos:"Key-Position s = ",dot:"Skalarprodukt",query:"Query",key:"Key",caption:"Vereinfachte Lehrwerte: q = (1, 2), k = (2, 0), Winkel pro Position = π/4 = 45°.",foot:"Bei gleicher Verschiebung beider Positionen bleibt das Skalarprodukt gleich, sofern die Ausgangsvektoren gleich bleiben.",r:"Query-Position r",s:"Key-Position s",play:"Drehung abspielen",pause:"Pause",resume:"Fortsetzen",reset:"Zurücksetzen",shift:"Beide Tokenpositionen +1",delta:"Relativer Abstand s − r",progress:"Drehung",note:"„+1“ erhöht beide Tokenpositionsindizes jeweils um eins, nicht die Vektorkomponenten. Bei vollständiger Drehung entspricht dies hier einer zusätzlichen Drehung beider Vektoren um π/4 = 45°. Die Darstellung zeigt ein einzelnes Komponentenpaar mit frei gewähltem Lehrwinkel.",rule:"RoPE dreht Query und Key positionsabhängig. Das Skalarprodukt wird mit den gedrehten Vektoren berechnet; Value bleibt bei klassischem RoPE unverändert."},
+en:{title:"RoPE – encoding position through rotation",before:"Before RoPE",after:"After RoPE",shifted:"Both token positions +1",original:"Original vectors without rotation",positions:"Query position r = ",keyPos:"Key position s = ",dot:"Dot product",query:"Query",key:"Key",caption:"Illustrative values: q = (1, 2), k = (2, 0), angle per position = π/4 = 45°.",foot:"Shifting both positions equally leaves the dot product unchanged, provided the original vectors stay the same.",r:"Query position r",s:"Key position s",play:"Play rotation",pause:"Pause",resume:"Resume",reset:"Reset",shift:"Both token positions +1",delta:"Relative offset s − r",progress:"Rotation",note:"“+1” increases both token position indices by one, not the vector components. At full rotation, this corresponds here to an additional rotation of both vectors by π/4 = 45°. The diagram shows one component pair with an illustrative angle.",rule:"RoPE rotates Query and Key according to position. The dot product uses the rotated vectors; Value is unchanged in standard RoPE."}
+};
+const q=[1,2],k=[2,0],omega=Math.PI/4;
+function rot(v,a){return [v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a)];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1];}
+function values(r,s,p=1){const qr=rot(q,r*omega*p),ks=rot(k,s*omega*p);return {qr,ks,score:dot(qr,ks)};}
+function fmt(x,lang){return new Intl.NumberFormat(lang==="de"?"de-DE":"en-US",{maximumFractionDigits:3,minimumFractionDigits:0}).format(Math.abs(x)<0.0000001?0:x).replace("-","−");}
+function graphic(r,s,p,lang){
+ const t=T[lang],blue="#205c9d",orange="#bb4f20";let out='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc"><title id="title">'+t.title+'</title><desc id="desc">'+t.foot+'</desc><defs><marker id="qa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="'+blue+'"/></marker><marker id="ka" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="'+orange+'"/></marker></defs><rect width="1200" height="500" fill="#fff"/><g font-family="DejaVu Sans, Arial, sans-serif" fill="#17283c">';
+ const txt=(x,y,v,size=17,fill="#17283c",anchor="start",bold=false)=>{out+='<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" text-anchor="'+anchor+'" font-weight="'+(bold?"700":"400")+'">'+v+'</text>';};
+ const line=(x1,y1,x2,y2,stroke="#b8c2ca",w=1,marker="")=>{out+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round"'+(marker?' marker-end="url(#'+marker+')"':'')+'/>';};
+ txt(22,35,t.title,29,"#17283c","start",true);
+ const panels=[{title:t.before,sub:t.original,qr:q,ks:k,score:dot(q,k),r:null,s:null},{title:t.after,sub:t.positions+r+" · "+t.keyPos+s,...values(r,s,p),r,s},{title:t.shifted,sub:"r: "+r+" → "+(r+1)+" · s: "+s+" → "+(s+1)+" · "+(lang==="de"?"Drehung":"Rotation")+" +"+fmt(45*p,lang)+"°",...values(r+1,s+1,p),r:r+1,s:s+1}];
+ panels.forEach((v,j)=>{
+  const left=22+j*392,mid=left+186,cy=239,scale=49;
+  out+='<rect x="'+left+'" y="51" width="372" height="380" rx="8" fill="#fff" stroke="#ccd5df"/>';
+  txt(mid,78,v.title,19,"#17283c","middle",true);txt(mid,101,v.sub,13,"#394d61","middle");
+  out+='<circle cx="'+mid+'" cy="'+cy+'" r="'+2.5*scale+'" fill="none" stroke="#e0e5ea" stroke-dasharray="3 4"/>';
+  for(const a of [-2,-1,1,2]){
+    line(mid+a*scale,cy-4,mid+a*scale,cy+4,"#9ba6af");txt(mid+a*scale,cy+17,String(a).replace("-","−"),12,"#59636d","middle");
+    line(mid-4,cy-a*scale,mid+4,cy-a*scale,"#9ba6af");txt(mid-8,cy-a*scale+4,String(a).replace("-","−"),12,"#59636d","end");
+  }
+  line(mid-132,cy,mid+132,cy,"#9ba6af",1);line(mid,cy+130,mid,cy-130,"#9ba6af",1);
+  txt(mid+136,cy-6,"1",12,"#59636d");txt(mid+9,cy-117,"2",12,"#59636d"); 
+  line(mid,cy,mid+v.qr[0]*scale,cy-v.qr[1]*scale,blue,3.8,"qa");
+  line(mid,cy,mid+v.ks[0]*scale,cy-v.ks[1]*scale,orange,3.8,"ka");
+  out+='<circle cx="'+mid+'" cy="'+cy+'" r="3" fill="#17283c"/>';
+  const pair=a=>"("+a.map(x=>fmt(x,lang)).join("; ")+")";
+  const suffix=v.r===null?"":"′";
+  txt(left+14,385,"q"+suffix+" = "+pair(v.qr),17,blue,"start",true);
+  txt(left+195,385,"k"+suffix+" = "+pair(v.ks),17,orange,"start",true);
+  txt(mid,414,t.dot+" = "+fmt(v.score,lang),19,"#17283c","middle",true);
+ });
+ txt(22,455,t.caption,16,"#394d61");txt(22,480,t.foot,15,"#394d61");
+ return out+"</g></svg>";
+}
+
+let lang="de",p=1,frame=0,last=null,running=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const t=T[lang],r=Number($("r").value),s=Number($("s").value);
+ document.documentElement.lang=lang;document.title=t.title;
+ $("diagram").innerHTML=graphic(r,s,p,lang);
+ for(const id of ["r","s"]){$(id+"Label").textContent=t[id];$(id+"Value").textContent=$(id).value;}
+ $("play").textContent=running?t.pause:p<1?t.resume:t.play;
+ $("reset").textContent=t.reset;$("shift").textContent=t.shift;$("shift").disabled=r>=7||s>=7;
+ $("lang").textContent=lang==="de"?"English":"Deutsch";
+ $("status").textContent=t.delta+" = "+(s-r)+" · "+t.progress+": "+Math.round(100*p)+" %";
+ $("rule").textContent=t.rule;$("note").textContent=t.note;
+}
+function stop(){if(frame)cancelAnimationFrame(frame);frame=0;running=false;last=null;}
+function tick(now){
+ if(!running)return;
+ if(last!==null)p=Math.min(1,p+(now-last)/1500);
+ last=now;
+ if(p>=1){stop();render();return;}
+ render();frame=requestAnimationFrame(tick);
+}
+$("play").addEventListener("click",()=>{
+ if(running){stop();render();return;}
+ if(p>=1)p=0;
+ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){p=1;render();return;}
+ running=true;last=null;render();frame=requestAnimationFrame(tick);
+});
+for(const id of ["r","s"])$(id).addEventListener("input",()=>{stop();p=1;render();});
+$("shift").addEventListener("click",()=>{if(Number($("r").value)<7&&Number($("s").value)<7){stop();p=1;$("r").value=Number($("r").value)+1;$("s").value=Number($("s").value)+1;render();}});
+$("reset").addEventListener("click",()=>{stop();$("r").value=2;$("s").value=0;p=1;render();});
+$("lang").addEventListener("click",()=>{lang=lang==="de"?"en":"de";render();});
+render();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

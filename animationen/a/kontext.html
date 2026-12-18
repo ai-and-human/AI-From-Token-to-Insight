@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kontextfenster</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f8;color:#182838;font:1rem/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:48rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}header{color:#1d5ca6;font-weight:750;letter-spacing:.07em;text-transform:uppercase}h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:.65rem 0}section,button{background:white;border:1px solid #bacbd8;border-radius:.65rem}button{font:inherit;letter-spacing:normal;color:#173153;font-weight:600;cursor:pointer;padding:.48rem .7rem;min-height:44px}button:hover{background:#e2eef9}section{padding:clamp(.7rem,3vw,1.3rem)}p{margin:.65rem 0 1rem}input{width:100%;margin:0;height:32px;accent-color:#1d5ca6}nav{justify-content:flex-start;margin:.75rem 0}button:focus-visible,input:focus-visible{outline:3px solid #9a5700}label{font-weight:600}.track{display:flex;height:1.5rem;border-radius:.3rem;overflow:hidden;background:#dfe6ed;margin:.4rem 0}.blue{background:#1d5ca6}.green{background:#176a60}#status{background:#e7f6ef;color:#135b51;padding:.75rem;border-radius:.4rem;font-weight:650}#status.cut{background:#fff1dd;color:#873e09}#total{font-weight:bold;border-top:1px solid #bacbd8;padding-top:.45rem;margin-top:.4rem}#legend{font-size:.92rem}h2{font-size:1.1rem;margin:1rem 0 .4rem}output{color:#1d5ca6;font-weight:bold}small{display:block;color:#465b71}select{font:inherit;background:white;color:#173153;border:1px solid #6f8796;border-radius:.5rem;padding:.45rem}.row{margin:.25rem 0}.track{height:2rem}#legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.3rem}.key{display:inline-block;width:.8rem;height:.8rem;border-radius:.2rem;margin-right:.35rem}#legend strong{display:block;font-size:1.02rem}#formula{font-weight:600}#hint{margin:.5rem 0}#status{margin:.8rem 0}#reset{color:white;background:#173153}</style></head>
+<body><main><header><span id="tag"></span><button id="lang">English</button></header>
+<h1 id="title"></h1><p id="intro"></p><section>
+<div class="row"><label for="c" id="lc"></label><select id="c"><option value="4096">4 096</option><option value="8192" selected>8 192</option><option value="16384">16 384</option><option value="32768">32 768</option></select></div>
+<div class="row"><label for="h" id="lh"></label><output id="nh" for="h"></output></div><input id="h" type="range" min="0" max="10000" value="5500" step="100">
+<div class="row"><label for="l" id="ll"></label><output id="nl" for="l"></output></div><input id="l" type="range" min="100" max="5000" value="1500" step="100">
+<div class="row"><label for="r" id="lr"></label><output id="nr" for="r"></output></div><input id="r" type="range" min="0" max="2000" value="600" step="100">
+<nav><button id="reset"></button><button id="double"></button><button id="trim"></button></nav>
+<h2 id="budget"></h2><div class="track" id="track" aria-hidden="true"></div><div id="legend"></div>
+<p id="status" role="status"></p><div id="formula"></div><p id="hint"></p></section><p><small id="foot"></small></p></main>
+<script>
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
+let en=false;
+const tr=(a,b)=>en?b:a,fmt=v=>v.toLocaleString(en?'en-US':'de-DE');
+function calc(c,h,l,r){
+ const input=692+h,left=c-input,total=Math.min(l,Math.max(0,left)),think=Math.min(total,r),answer=total-think,free=Math.max(0,left-total);
+ return {input,left,total,think,answer,free,trim:Math.max(0,l-left)}
+}
+function show(){
+ document.documentElement.lang=en?'en':'de';$('lang').lang=en?'de':'en';put('lang',tr('English','Deutsch'));put('tag',tr('Anhang D.3','Appendix D.3'));
+ document.title=tr('Welche Grenze greift zuerst?','Which limit binds first?');put('title',document.title);
+ put('intro',tr('192 Token für System und Vorlage sowie 500 für die neue Eingabe bleiben fest. Wie viel Platz bleibt für die Antwort?','The template and system use 192 tokens and the new input uses 500. How much room is left for the answer?'));
+ const c=+$('c').value,h=+$('h').value,l=+$('l').value,r=+$('r').value,p=calc(c,h,l,r);
+ put('lc',tr('Kontextfenster','Context window'));put('lh',tr('Gesprächsverlauf','Conversation history'));put('ll',tr('Gemeinsames Ausgabelimit','Combined output limit'));put('lr',tr('Geplante Zwischentoken','Planned reasoning tokens'));
+ put('nh',fmt(h));put('nl',fmt(l));put('nr',fmt(r));put('reset',tr('Ausgangswerte','Reset'));put('double',tr('Limit auf 3.000','Set limit to 3,000'));put('trim',tr('Verlauf um 1.000 kürzen','Trim history by 1,000'));
+ $('trim').disabled=h<1000;
+ put('budget',tr('Aufteilung bei maximaler Ausgabe','Allocation at maximum output'));
+ const names=tr(['System','Verlauf','Neue Eingabe','Thinking','Antwort','Frei'],['System','History','New input','Thinking','Answer','Free']);
+ const colors=['#44536b','#1d5ca6','#528ac0','#a45113','#176a60','#d7e0e8'],values=[192,h,500,p.think,p.answer,p.free];
+ $('track').innerHTML=values.map((v,i)=>'<div style="background:'+colors[i]+';width:'+100*v/Math.max(c,p.input)+'%"></div>').join('');
+ $('legend').innerHTML=values.map((v,i)=>'<div><span class="key" style="background:'+colors[i]+'"></span>'+names[i]+'<strong>'+fmt(v)+'</strong></div>').join('');
+ const reason=p.left<l?tr('Kontextfenster','Context window'):p.left===l?tr('Beide Grenzen','Both limits'):tr('Ausgabelimit','Output limit');
+ $('status').className=p.left<l||!p.answer?'cut':'';
+ if(p.left<0){
+ put('status',tr('Die Eingabe allein überschreitet das Fenster um ','Input alone exceeds the window by ')+fmt(-p.left)+tr(' Token.',' tokens.'));
+ put('formula',fmt(p.input)+' > '+fmt(c));put('hint',tr('Der Balken zeigt nur die angeforderte Eingabe. Kürzen Sie den Verlauf oder vergrößern Sie das Fenster.','The bar shows the requested input only. Trim the history or enlarge the window.'));return}
+ put('status',reason+tr(' · Höchstens ',' · At most ')+fmt(p.answer)+tr(' sichtbare Antworttoken',' visible answer tokens'));
+ put('formula',fmt(c)+' − '+fmt(p.input)+' = '+fmt(p.left)+tr(' freie Positionen vor der Ausgabe',' positions available before generation'));
+ put('hint',!p.answer?tr('Nach dem Thinking bleibt kein Platz für eine Antwort.','No room for an answer after reasoning.'):p.trim>h?tr('Selbst ohne Verlauf ist das gewählte Ausgabelimit zu groß.','The window is too small even with no history.'):p.trim?tr('Für das volle Ausgabelimit müssten Sie den Verlauf um '+fmt(p.trim)+' Token kürzen.','Trim '+fmt(p.trim)+' history tokens to fit the full output limit.'):tr('Das gesamte Ausgabelimit passt ins Fenster.','The full output limit fits.'));
+}
+put('foot','');
+function render(){show();put('foot',tr('Planungsrechnung ohne Kontextverschiebung. Thinking und Antwort teilen sich das Limit. Das Modell kann früher aufhören.','Planning example without context shifting. Reasoning and answer tokens share the limit. The model may stop earlier.'))}
+for(const id of ['h','l','r'])$(id).oninput=render;
+$('c').onchange=render;$('lang').onclick=()=>{en=!en;render()};$('reset').onclick=()=>{$('c').value=8192;$('h').value=5500;$('l').value=1500;$('r').value=600;render()};$('double').onclick=()=>{$('l').value=3000;render()};$('trim').onclick=()=>{$('h').value=Math.max(0,+$('h').value-1000);render()};render();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

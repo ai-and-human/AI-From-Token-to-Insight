@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Spektrogramm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#182838;font:1rem/1.5 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}header,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}header{color:#1d5ca6;font-weight:750;letter-spacing:.07em;text-transform:uppercase}h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:.65rem 0}section,button{background:white;border:1px solid #bacbd8;border-radius:.7rem}button{font:inherit;letter-spacing:normal;color:#173153;font-weight:600;cursor:pointer;padding:.48rem .7rem;min-height:44px}button:hover{background:#e2eef9}section{padding:clamp(.7rem,3vw,1.3rem)}p{margin:.65rem 0 1rem}input{width:100%;margin:0;height:32px;accent-color:#1d5ca6}nav{justify-content:flex-start;margin:.75rem 0}#note{margin-bottom:0}#play{background:#173153;color:white}button:focus-visible,input:focus-visible{outline:3px solid #9a5700}svg{width:100%;display:block}label{font-weight:bold}.row{display:grid;grid-template-columns:5em 1fr 4em;align-items:center;gap:.5rem}meter{width:100%;height:1.5rem;accent-color:#176a60}#time{font-variant-numeric:tabular-nums}#warn{color:#a44913}small{display:block;color:#385570}#time{color:#175690}
+</style></head>
+<body><main><header><span id="tag"></span><button id="lang">English</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<section><strong id="order"></strong>
+<svg id="plot" role="img" viewBox="0 0 640 264"><g id="pixels"></g><rect id="window" x="0" y="12" width="14" height="210" stroke="#fff" stroke-width="2" fill="#ffffff" fill-opacity=".12"/></svg>
+<label for="pos" id="time"></label><input id="pos" type="range" min="0" max="100" step="1" value="50">
+<nav><button id="play"></button><button id="swap"></button><button id="mid"></button></nav>
+<div id="warn" role="status"></div>
+<div class="row">400 Hz <meter id="m0" min="0" max="1"></meter><span id="v0"></span></div>
+<div class="row">800 Hz <meter id="m1" min="0" max="1"></meter><span id="v1"></span></div>
+<small id="unit"></small><p id="note"></p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
+let en=false,reverse=false,samples,bins,ctx,source,raf;
+const tr=(a,b)=>en?b:a;
+const rate=16000,N=400,tau=2*Math.PI;
+function calculate(rev){
+ const signal=Float32Array.from({length:rate},(_,j)=>{
+ const f=(j<8000)!==rev?400:800;
+ return .12*Math.min(1,j/100,(rate-j)/100)*Math.sin(tau*f*j/rate)});
+ const spec=Array.from({length:101},()=>[]);
+ for(let k=0;k<=30;k++){
+ const cos=[],sin=[];
+ for(let j=0;j<N;j++){
+ const w=.5-.5*Math.cos(tau*j/N);
+ cos.push(w*Math.cos(tau*k*j/N));sin.push(w*Math.sin(tau*k*j/N))}
+ for(let i=0;i<=100;i++){
+ let re=0,im=0;
+ for(let j=0;j<N;j++){const v=signal[i*160+j-200]||0;re+=v*cos[j];im+=v*sin[j]}
+ spec[i][k]=Math.min(1,Math.hypot(re,im)/12)}
+ }
+ return [signal,spec]
+}
+function graph(){
+ let g='<rect x="61" y="12" width="555.5" height="210" fill="#102b46"/>';
+ for(let i=0;i<=100;i++)for(let k=0;k<=30;k++){
+ const a=bins[i][k];if(a<.003)continue;
+ const opacity=Math.max(0,1+20*Math.log10(a)/50);
+ g+='<rect x="'+(61+i*5.5)+'" y="'+(215-k*6.75)+'" width="5.6" height="6.9" fill="#ffe185" opacity="'+opacity+'"/>'}
+ g+='<g font-family="system-ui,sans-serif" font-size="19" fill="#173153">';
+ for(let k of [0,10,20,30])g+='<text x="54" y="'+(224-k*6.75)+'" text-anchor="end">'+k*40+'</text>';
+ for(let i of [0,25,50,75,100])g+='<text x="'+(64+i*5.5)+'" y="245" text-anchor="middle">'+10*i+'</text>';
+ $('pixels').innerHTML=g+'</g>';
+}
+function update(){
+ const i=+$('pos').value;
+ $('window').setAttribute('x',57+i*5.5);
+ put('time',tr('Fenstermitte','Window center')+' · '+10*i+' ms');
+ for(let k=0;k<2;k++){
+ const a=bins[i][10*(k+1)];$('m'+k).value=a;put('v'+k,Math.round(a*100)+' %')}
+ put('note',i===50?tr('Die erste Hälfte des 25-ms-Fensters erfasst den ersten Ton, die zweite den nächsten. Beide erscheinen in derselben Spalte.','The first half of the 25 ms window captures the first tone and the second half captures the next. Both appear in the same column.'):tr('Schieben Sie das weiße Fenster auf 500 ms. Was zeigen die beiden Balken?','Move the white window to 500 ms. What do the two bars show?'));
+}
+function show(){
+ document.documentElement.lang=en?'en':'de';$('lang').lang=en?'de':'en';put('lang',tr('English','Deutsch'));put('tag',tr('Anhang C.7','Appendix C.7'));
+ document.title=tr('Welcher Ton kommt zuerst?','Which tone comes first?');put('title',document.title);
+ put('intro',tr('Zwei Töne von je einer halben Sekunde. Die Zeit läuft von links nach rechts (ms), die Frequenz steigt nach oben (Hz). Helle Stellen zeigen starke Frequenzanteile.','Two tones lasting half a second each. Time runs left to right (ms), frequency increases upwards (Hz). Bright areas show strong frequency components.'));
+ put('order',reverse?'800 Hz → 400 Hz':'400 Hz → 800 Hz');$('plot').setAttribute('aria-label',$('order').textContent);
+ put('play',source?tr('Stopp','Stop'):tr('Abspielen','Play'));put('swap',tr('Reihenfolge umkehren','Reverse order'));put('mid',tr('Zum Tonwechsel','Go to transition'));
+ put('unit',tr('Amplitude relativ zum ungestörten Einzelton. Hann-Fenster, 400 Werte, Vorschub 160 Werte. Außerhalb der Aufnahme ergänzen wir Nullen.','Amplitude relative to a steady single tone. Hann window, 400 samples, hop 160 samples. Zero padding at both ends.'));
+ update()
+}
+function stop(){if(source){source.onended=null;source.stop();source.disconnect();source=null}cancelAnimationFrame(raf);show()}
+$('pos').oninput=stop;$('mid').onclick=()=>{$('pos').value=50;stop()};
+$('lang').onclick=()=>{en=!en;show()};
+$('swap').onclick=()=>{stop();reverse=!reverse;[samples,bins]=calculate(reverse);graph();show()};
+$('play').onclick=async()=>{
+ if(source){stop();return}
+ try{
+ ctx=ctx||new AudioContext();await ctx.resume();if(source)return;
+ const b=ctx.createBuffer(1,rate,rate);b.copyToChannel(samples,0);
+ source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);
+ const start=ctx.currentTime;
+ source.onended=()=>{cancelAnimationFrame(raf);source.disconnect();source=null;$('pos').value=100;show()};
+ source.start();show();
+ function tick(){$('pos').value=Math.min(100,Math.round((ctx.currentTime-start)*100));update();raf=requestAnimationFrame(tick)}tick();
+ }catch(e){source=null;show();put('warn',tr('Tonwiedergabe nicht verfügbar. Öffnen Sie die Datei in einem Browser mit Web Audio.','Audio unavailable. Open the file in a browser with Web Audio.'))}
+};
+[samples,bins]=calculate(reverse);graph();show();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

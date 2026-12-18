@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6.2 · Sampling</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#20324a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:clamp(12px,3vw,32px)}header,footer,.row,label{display:flex;align-items:center;justify-content:space-between;gap:8px}header,footer{flex-wrap:wrap}
+h1{font-size:clamp(21px,3vw,30px);margin:0}button{font:inherit;font-weight:600;cursor:pointer;background:white;border:1px solid #adbed1;padding:8px 14px;border-radius:8px;color:#20324a}
+button:focus-visible,input:focus-visible{outline:3px solid #a54b13;outline-offset:3px}
+#pick{background:#116958;color:white;border:0}#many{color:#116958}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+section,footer{background:white;border:1px solid #d5dfe8;border-radius:14px;padding:17px}
+section{--c:#215e98}section:nth-child(2){--c:#a54b13}section:nth-child(3){--c:#116958}
+label{color:var(--c);font-weight:700;font-size:18px}input{width:100%;margin:16px 0 18px;accent-color:var(--c)}
+.row{font-size:15px;display:grid;grid-template-columns:82px 1fr 62px;margin:12px 0;padding:5px 0;border-radius:5px;font-variant-numeric:tabular-nums}
+.track{height:13px;border-radius:4px;background:#edf1f5}i{display:block;width:0;height:100%;background:var(--c);border-radius:4px;transition:width .32s ease}
+b{text-align:right;color:var(--c)}.chosen{background:#daf1e9;outline:3px solid #daf1e9;font-weight:bold}
+#note{background:#e5f0fb;padding:12px 16px;border-radius:10px}#result{font-weight:650;color:#116958;flex:1;min-width:215px}
+small{display:block;color:#546b80;margin-top:12px}footer{gap:12px}#counts{font-variant-numeric:tabular-nums}
+@media(max-width:890px){#grid{grid-template-columns:1fr}.row{margin:2px 0}input{margin:10px 0}section{padding:10px 15px}}
+@media(prefers-reduced-motion:reduce){i{transition:none}}
+</style></head>
+<body><main><header><h1 id="title"></h1><button id="lang"></button></header>
+<p id="intro"></p><div id="grid"></div><p id="note"></p>
+<footer><button id="pick"></button><button id="many"></button><span id="result" aria-live="polite"></span><button id="reset"></button></footer>
+<p id="counts"></p><small id="help"></small></main>
+<script>
+const $=id=>document.getElementById(id);
+let en=location.hash==='#en', dist=[],counts=[0,0,0,0,0],last=-1;
+const L=(d,e)=>en?e:d, cities=['Paris','Lyon','Marseille','Berlin','London'];
+const fmt=(x,n)=>x.toFixed(n).replace('.',L(',','.'));
+const pct=x=>fmt(100*x,1)+L(' %','%');
+function distributions(t,k,p){
+ const norm=v=>{const sum=v.reduce((x,y)=>x+y,0);return v.map(x=>x/sum)};
+ const a=norm([50,25,15,7,3].map(x=>Math.exp(Math.log(x)/t)));
+ const b=norm(a.map((x,j)=>j<k?x:0));
+ let sum=0;
+ const c=norm(b.map(x=>{const keep=sum<p-1e-12;sum+=x;return keep?x:0}));
+ return [a,b,c];
+}
+function build(){
+ $('grid').innerHTML=[[0.5,2,0.1,1],[1,5,1,3],[0.05,1,0.05,0.8]].map(([min,max,step,v],j)=>
+ '<section><label for="r'+j+'"><span id="l'+j+'"></span><output id="v'+j+'"></output></label>'+
+ '<input type="range" id="r'+j+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'">'+cities.map((city,i)=>
+ '<div class="row" id="row'+j+i+'"><span>'+city+'</span><div class="track"><i id="bar'+j+i+'"></i></div><b id="val'+j+i+'"></b></div>').join('')+'</section>').join('');
+ for(let i=0;i<3;i++)$('r'+i).oninput=clearDraws;
+}
+function draw(n){
+ for(let j=0;j<n;j++){
+  const u=Math.random();let sum=0;
+  last=dist.findIndex(x=>(sum+=x)>u);
+  if(last<0)last=dist.filter(x=>x>0).length-1;
+  counts[last]++;
+ }
+ report();
+}
+function report(){
+ const n=counts.reduce((x,y)=>x+y,0);
+ cities.forEach((v,j)=>$('row2'+j).classList.toggle('chosen',j===last));
+ $('result').textContent=last<0?L('Noch kein Token gezogen.','No token drawn yet.'):L('Letztes Token: ','Last token: ')+cities[last];
+ $('counts').textContent=n?L('Nach ','After ')+n+L(' Ziehungen: ',' draws: ')+cities.map((v,j)=>v+' '+pct(counts[j]/n)).join('  ·  '):'';
+}
+function clearDraws(){counts.fill(0);last=-1;render()}
+function render(){
+ document.documentElement.lang=L('de','en');
+ $('lang').textContent=L('English','Deutsch');
+ $('title').textContent=L('6.2 · Welches Token kommt als Nächstes?','6.2 · Which token comes next?');
+ $('intro').textContent=L('Probiere die drei Regler nacheinander aus. Jeder Filter arbeitet mit der neu normierten Verteilung des vorherigen Schritts.','Adjust the controls in order. Each filter uses the normalized distribution from the preceding step.');
+ $('pick').textContent=L('Token ziehen','Draw a token');$('many').textContent=L('1.000-mal ziehen','Draw 1,000 times');$('reset').textContent=L('Zurücksetzen','Reset');
+ $('help').textContent=L('Lehrbeispiel mit fünf Tokens. Für T = 1 gelten die Werte aus dem Buch. Probiere bei p = 0,80 zuerst k = 5, dann k = 3. Jede Änderung startet die Zählung neu.','Five-token teaching example. T = 1 reproduces the initial values in the book. With p = 0.80, try k = 5 and then k = 3. Each adjustment resets the counts.');
+ const [t,k,p]=[0,1,2].map(j=>Number($('r'+j).value));
+ const stages=distributions(t,k,p);dist=stages[2];
+ stages.forEach((v,j)=>{
+  $('l'+j).textContent=[L('1 · Temperatur','1 · Temperature'),'2 · Top-k','3 · Top-p'][j];
+  $('v'+j).textContent=[fmt(t,1),k,fmt(p,2)][j];
+  v.forEach((x,i)=>{$('bar'+j+i).style.width=(100*x)+'%';$('val'+j+i).textContent=x?pct(x):'–'});
+ });
+ const size=dist.filter(x=>x>0).length, mass=stages[1].slice(0,size).reduce((x,y)=>x+y,0);
+ $('note').textContent=L('Top-p behält ','Top-p retains ')+cities.slice(0,size).join(', ')+L('. Vor der letzten Normierung entfallen darauf ','. Before the final normalization, their combined probability is ')+pct(mass)+L(' (Schwelle: ',' (threshold: ')+pct(p)+').';
+ report();
+}
+$('lang').onclick=()=>{en=!en;render()};$('pick').onclick=()=>draw(1);$('many').onclick=()=>draw(1000);
+$('reset').onclick=()=>{[1,3,0.8].forEach((v,j)=>$('r'+j).value=v);clearDraws()};
+build();render();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

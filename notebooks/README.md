@@ -1,8 +1,8 @@
 # Jupyter-Notebooks
 
-**Sprachauswahl:** [Deutsch](de/) · [English](en/). Die folgenden Kapitelverweise führen zu den deutschsprachigen Notebooks; die englischen Gegenstücke sind im Ordner `en/` verfügbar.
+**Sprachauswahl:** [Deutsch](de/) · [English](en/). Die folgenden Kapitelverweise führen zu den deutschsprachigen Notebooks; die englischen Gegenstücke sind im Ordner `en/` verfügbar. Gemeinsame Versuchsdokumentationen bleiben unter `ergebnisse/`.
 
-Hier findest Du ausführbare Beispiele passend zu den Kapiteln. Jedes Notebook nennt Lernziel, Voraussetzungen, benötigte Bibliotheken und erwartete Ergebnisse.
+Hier entstehen ausführbare Beispiele passend zu den Kapiteln. Jedes Notebook nennt Lernziel, Voraussetzungen, benötigte Bibliotheken und erwartete Ergebnisse.
 
 ## Benötigte Bibliotheken
 
@@ -10,6 +10,7 @@ Hier findest Du ausführbare Beispiele passend zu den Kapiteln. Jedes Notebook n
 |---|---|---|
 | [2 – Tokenisierung und Embeddings](de/02-tokenisierung-und-embeddings.ipynb) | NumPy (`numpy`), Matplotlib (`matplotlib`), Transformers (`transformers`), PyTorch (`torch`) | `ipywidgets` und `IPython.display` aus dem Paket `ipython` |
 | [3 – Attention](de/03-attention-qkv.ipynb) | NumPy (`numpy`), Matplotlib (`matplotlib`) | keine weiteren Pakete |
+| [4 – Transformer-Architektur](de/04-transformer-architektur.ipynb) · [EN](en/04-transformer-architecture.ipynb) | NumPy (`numpy`): vollständiger Lehrblock, LayerNorm, Attention, Residualverbindungen, MLP, KV-Cache und Tokenwahl | keine weiteren Pakete; alle Experimente offline |
 | [5 – Training und Backpropagation](de/05-training-und-backpropagation.ipynb) | Python-Standardbibliothek (`math`) | keine weiteren Pakete |
 | [7 – Multimediale Eingabe und Ausgabe](de/07-multimediale-eingabe-und-ausgabe.ipynb) | NumPy (`numpy`), SciPy (`scipy`), Matplotlib (`matplotlib`) | Optional: `scikit-image`, `pillow` (Kanten/Pixeldaten), `opencv-python` (Videoframes); kein KI-Modell-Download |
 | [9 – Retrieval-Augmented Generation](de/09-rag.ipynb) | Python-Standardbibliothek | `qdrant-client` für 9.8, optional Ollama für echte Embeddings und Modellantworten |
@@ -40,7 +41,13 @@ Für **Kapitel 3**:
 %pip install numpy matplotlib
 ```
 
-Für die **Offline-Experimente in Kapitel 11 und 12**:
+Für **Kapitel 4**:
+
+```python
+%pip install numpy
+```
+
+Für die **Offline-Experimente in Kapitel 11 und 11**:
 
 ```python
 %pip install numpy matplotlib
@@ -54,19 +61,19 @@ Für **Kapitel 10** (nur für den optionalen Ollama-Praxistest):
 %pip install -U ollama
 ```
 
-Für **Kapitel 10.5 (MCP, Python-SDK v2)**:
+Für **Kapitel 11.5 (MCP, Python-SDK v2)**:
 
 ```python
 %pip install -U "mcp[cli]"
 ```
 
-Für **Kapitel 10.7 (LangGraph-Vergleich mit Ollama)**:
+Für **Kapitel 11.7 (LangGraph-Vergleich mit Ollama)**:
 
 ```python
 %pip install -U ollama langgraph langchain-ollama langchain-core
 ```
 
-Für **Kapitel 10.9 (optionale Qdrant-Suche und Ollama-Embeddings)**:
+Für **Kapitel 11.9 (optionale Qdrant-Suche und Ollama-Embeddings)**:
 
 ```python
 %pip install -U qdrant-client ollama

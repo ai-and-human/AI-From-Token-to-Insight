@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>6.4 · KV-Cache</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f5f7;color:#152f47;font:17px/1.48 system-ui;margin:0}main{max-width:880px;margin:auto;padding:clamp(12px,4vw,36px)}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{font-weight:bold;letter-spacing:.08em;color:#126761}h1{font-size:clamp(24px,5vw,36px);margin:14px 0 0}p{margin:8px 0 18px}article{background:white;border:1px solid #d5dfe6;padding:clamp(10px,3vw,26px);border-radius:16px;box-shadow:0 6px 24px #2649660a}button{background:white;font:inherit;font-weight:600;color:inherit;padding:8px 13px;border:1px solid #aebfcc;border-radius:9px;cursor:pointer}button:disabled{opacity:.42;cursor:default}#next{background:#153853;color:white}button:focus-visible{outline:3px solid #ca6811}small{font-size:14px}#grid{display:grid;grid-template-columns:1.55fr repeat(4,1fr);gap:6px;align-items:center;margin:15px 0;font-size:clamp(12px,2.4vw,17px)}#grid span{text-align:center}#grid b{padding:10px 0;text-align:center;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums}.old{background:#d6eeeb;color:#10534e}.new{background:#ffdfad;color:#723908;animation:enter .35s ease-out}.blank{background:#f3f5f8;color:#899aaa}.key{display:inline-block;padding:3px 8px;border-radius:5px;font-size:14px}aside{background:#edf3fa;border-left:4px solid #34658b;padding:12px;margin:18px 0}#detail{min-height:3em}nav{margin:18px 0}#bar{display:flex;gap:5px;margin:14px 0}i{height:5px;border-radius:5px;flex:1;background:#e0e9ed}i.on{background:#0b756c}footer{font-size:14px;color:#425b72}@keyframes enter{from{transform:translateY(-7px);opacity:.2}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:500px){body{font-size:15px}button{padding:8px}#grid{gap:3px}}
+</style>
+<main><header><span>6.4 &nbsp; / &nbsp; KV CACHE</span><button id="lang"></button></header><h1 id="title"></h1><p id="intro"></p>
+<article><div class="line"><strong id="phase"></strong><small id="count"></small></div><div id="bar"></div>
+<div id="grid"></div><div class="line"><span class="key old" id="old"></span><span class="key new" id="fresh"></span></div>
+<section aria-live="polite"><aside id="out"></aside><div id="detail"></div></section>
+<nav><button id="prev"></button><button id="play"></button><button id="next"></button></nav>
+<div class="line"><strong id="size"></strong><button id="reset">↺</button></div></article><p id="math"></p><footer id="note"></footer></main>
+<script>
+const el=id=>document.getElementById(id);
+let en=location.hash==='#en', step=0, timer=null;
+const tr=(de,eng)=>en?eng:de;
+function show(){
+ document.documentElement.lang=en?'en':'de';
+ const words=tr(['Die','Katze','schläft','.','⟨EOS⟩'],['The','cat','sleeps','.','⟨EOS⟩']);
+ const n=step+2, start=step?n-1:0;
+ const set=(id,v)=>el(id).textContent=v;
+ set('lang',tr('English','Deutsch'));set('title',tr('Wie wächst der KV-Cache?','How does the KV cache grow?'));
+ set('intro',tr('Der Prompt lautet „Die Katze“. Das Modell ergänzt „schläft“ und einen Punkt.','The prompt is “The cat”. The model adds “sleeps” and a period.'));
+ set('phase',(step?'Decode '+step:'Prefill')+' · '+tr('Eingabe: ','Input: ')+words.slice(start,n).join(' '));
+ set('count',tr('Schritt ','Step ')+(step+1)+' / 3');
+ el('bar').innerHTML=[0,1,2].map(j=>'<i class="'+(j<=step?'on':'')+'"></i>').join('');
+ let html='<small>'+tr('Position','Position')+'</small>'+words.slice(0,4).map((w,j)=>'<span>'+(j+1)+'<br>'+(j<n?w:'…')+'</span>').join('');
+ for(let layer=1;layer<=2;layer++)for(let v of ['K','V']){
+ html+='<strong>'+tr('Schicht ','Layer ')+layer+' · '+v+'</strong>';
+ for(let j=0;j<4;j++)html+='<b class="'+(j>=n?'blank':j<start?'old':'new')+'">'+(j<n?v+'<sub>'+(j+1)+'</sub>':'–')+'</b>';
+ }
+ el('grid').innerHTML=html;set('old',tr('Wiederverwendet','Reused'));set('fresh',tr('Neu berechnet','Newly computed'));
+ set('out',tr('Als Nächstes ausgewählt: ','Selected next: ')+words[n]);
+ set('detail',[
+ tr('Beide Promptpositionen werden gemeinsam verarbeitet. Die letzte Position liefert die Vorhersage für „schläft“. Dessen K und V entstehen erst im nächsten Schritt.','Both prompt positions are processed together. The final position predicts “sleeps”. Its K and V are computed in the next step.'),
+ tr('Die neue Query q₃ wird mit k₁, k₂ und k₃ verglichen. Die resultierenden Gewichte bestimmen, wie stark v₁, v₂ und v₃ zur Ausgabe des Heads beitragen.','The new query q₃ is compared with k₁, k₂ and k₃. The resulting weights determine how much v₁, v₂ and v₃ contribute to the head output.'),
+ tr('Der Punkt erhält eigene K- und V-Vektoren. Hier wählt das Modell danach das Endtoken (EOS). Die Generierung endet ohne weiteren Durchlauf.','The period gets its own K and V vectors. Here the model then selects the end-of-sequence token (EOS). Generation stops without another pass.')][step]);
+ set('size',tr('Cache: ','Cache: ')+n*32+' Byte'+(en?'s':''));
+ set('math','2 (K, V) × 2 '+tr('Schichten','layers')+' × '+n+' '+tr('Positionen','positions')+' × 1 KV-Head × 4 '+tr('Werte','values')+' × 2 '+tr('Byte','bytes')+' = '+n*32+' '+tr('Byte','bytes'));
+ set('note',tr('Vereinfachtes Beispiel mit vier Texttoken. Jedes Feld steht für einen Vektor der jeweiligen Schicht. Gezeigt ist der reine Speicherbedarf der K- und V-Werte nach jedem Durchlauf.','Simplified example with four text tokens. Each cell represents one vector in its layer. The byte count covers only K and V data after each pass.'));
+ set('prev',tr('Zurück','Back'));set('next',tr('Weiter','Next'));set('play',timer?'Pause':tr('Abspielen','Play'));set('reset','↺ '+tr('Anfang','Reset'));el('prev').disabled=step===0;el('next').disabled=step===2;
+}
+function stop(){clearInterval(timer);timer=null}
+function go(n){stop();step=Math.min(2,Math.max(0,n));show()}
+el('lang').onclick=()=>{en=!en;location.hash=en?'en':'de';show()};
+el('prev').onclick=()=>go(step-1);el('next').onclick=()=>go(step+1);el('reset').onclick=()=>go(0);
+el('play').onclick=()=>{if(timer)stop();else{if(step===2)step=0;timer=setInterval(()=>{if(++step===2)stop();show()},5500)}show()};show();
+</script>
+<script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

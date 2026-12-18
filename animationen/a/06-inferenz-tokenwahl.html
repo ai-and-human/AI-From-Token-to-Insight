@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.1 · Inferenz / Inference</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#20324a;background:#f3f6f9;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1220px;margin:auto;padding:16px}header,.buttons,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{margin-bottom:14px;font-weight:700;color:#215e98}section{display:grid;grid-template-columns: minmax(0,2.4fr) minmax(285px,1fr);align-items:center;gap:14px}
+aside{padding:20px;background:white;border-radius:16px;border:1px solid #cbd9e2}
+button{color:#20324a;font:inherit;font-weight:600;cursor:pointer;background:white;border:1px solid #a6b8c9;padding:7px 12px;border-radius:8px}
+button:disabled{opacity:.42;cursor:default}button:hover:enabled{border-color:#215e98}button:focus-visible,input:focus-visible{outline:3px solid #c87b26;outline-offset:3px}
+#next{background:#215e98;color:white}#play{width:100%;margin:10px 0}
+#counter{font-size:.87rem;font-weight:700;letter-spacing:.06em;color:#215e98}h1{font-size:1.28rem;line-height:1.25;margin:.5em 0}
+p{margin:.5em 0 1em}#descText{min-height:8em}#controls{margin-top:12px;padding-top:14px;border-top:1px solid #d6e0e6}
+input{width:100%;accent-color:#116958;margin:14px 0}output{color:#116958;font-weight:bold}
+#hint{font-size:.9em;margin:0;color:#50657b}svg{display:block;width:100%;height:auto}.stage,#feedback{transition:opacity .45s}
+.future{opacity:.23}.active .frame{stroke:#20324a;stroke-width:3}
+#feedback.reveal path{stroke-dasharray:650;animation:draw 1.15s ease-out}
+@keyframes draw{from{stroke-dashoffset:650}to{stroke-dashoffset:0}}
+[id^=bar]{transition:width .2s}
+@media(max-width:850px){section{display:block}main{padding:8px}aside{padding:14px}#descText{min-height:0}#figure{overflow:auto}svg{min-width:570px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<header><span id="chapter"></span><button id="lang" type="button"></button></header>
+<section>
+<div id="figure"></div>
+<aside>
+<div aria-live="polite" aria-atomic="true"><div id="counter"></div><h1 id="heading"></h1><p id="descText"></p></div>
+<div class="buttons"><button id="prev"></button><button id="next"></button></div>
+<button id="play"></button>
+<div id="controls"><div class="line"><label for="slider" id="label"></label><output id="temp" for="slider"></output></div>
+<input type="range" min="0.5" max="2" step="0.1" value="1" id="slider">
+<p id="hint"></p></div>
+</aside>
+</section>
+</main>
+<script>
+const figures=["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"960\" height=\"692\" viewBox=\"0 0 960 692\" role=\"img\" aria-labelledby=\"title desc\"><title id=\"title\">Wie entsteht das nächste Token?</title><desc id=\"desc\">Aus dem Prompt entstehen über die Transformer-Blöcke drei beispielhafte Logits. Softmax liefert die Wahrscheinlichkeiten. Paris wird ausgewählt und ergänzt den Kontext.</desc><defs><marker id=\"arrow\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#566d80\"/></marker></defs><rect width=\"960\" height=\"692\" fill=\"#f3f6f9\"/><g font-family=\"Arial, sans-serif\" fill=\"#20324a\"><text x=\"32\" y=\"43\" font-size=\"30\" fill=\"#20324a\" font-weight=\"700\" text-anchor=\"start\" >Wie entsteht das nächste Token?</text>\n<text x=\"925\" y=\"41\" font-size=\"18\" fill=\"#566d80\" font-weight=\"400\" text-anchor=\"end\" >Beispiel mit drei Kandidaten</text>\n<g id=\"step1\" class=\"stage\"><rect x=\"32\" y=\"66\" width=\"818\" height=\"68\" rx=\"13\" fill=\"#e5f0fb\" stroke=\"#a5c5e0\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"100\" r=\"20\" fill=\"#215e98\"/><text x=\"66\" y=\"107\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >1</text>\n<text x=\"101\" y=\"107\" font-size=\"21\" fill=\"#215e98\" font-weight=\"700\" text-anchor=\"start\" >Prompt</text>\n<path d=\"M441 134v21\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<text x=\"328\" y=\"108\" font-size=\"25\" fill=\"#20324a\" font-weight=\"700\" text-anchor=\"start\" >Die Hauptstadt von Frankreich ist</text>\n</g><g id=\"step2\" class=\"stage\"><rect x=\"32\" y=\"159\" width=\"818\" height=\"68\" rx=\"13\" fill=\"#e5f0fb\" stroke=\"#a5c5e0\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"193\" r=\"20\" fill=\"#215e98\"/><text x=\"66\" y=\"200\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >2</text>\n<text x=\"101\" y=\"200\" font-size=\"21\" fill=\"#215e98\" font-weight=\"700\" text-anchor=\"start\" >Eingabe</text>\n<path d=\"M441 227v21\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<text x=\"328\" y=\"201\" font-size=\"21\" fill=\"#20324a\" font-weight=\"600\" text-anchor=\"start\" >Tokenisierung  →  Token-IDs  →  Embeddings</text>\n</g><g id=\"step3\" class=\"stage\"><rect x=\"32\" y=\"252\" width=\"818\" height=\"84\" rx=\"13\" fill=\"#fff0dd\" stroke=\"#dfba8e\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"294\" r=\"20\" fill=\"#a54b13\"/><text x=\"66\" y=\"301\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >3</text>\n<text x=\"101\" y=\"301\" font-size=\"21\" fill=\"#a54b13\" font-weight=\"700\" text-anchor=\"start\" >Transformer-Blöcke</text>\n<path d=\"M441 336v21\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<text x=\"328\" y=\"286\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >Attention verbindet die Tokenpositionen.</text>\n<text x=\"328\" y=\"315\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >Das MLP verarbeitet jede Position einzeln.</text>\n</g><g id=\"step4\" class=\"stage\"><rect x=\"32\" y=\"361\" width=\"818\" height=\"190\" rx=\"13\" fill=\"#e4f4ef\" stroke=\"#9cc9bb\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"456\" r=\"20\" fill=\"#116958\"/><text x=\"66\" y=\"463\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >4</text>\n<text x=\"101\" y=\"463\" font-size=\"21\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"start\" >Softmax</text>\n<path d=\"M441 551v21\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<text x=\"101\" y=\"491\" font-size=\"18\" fill=\"#116958\" font-weight=\"400\" text-anchor=\"start\" id=\"temperature\">T = 1</text>\n<text x=\"258\" y=\"393\" font-size=\"20\" fill=\"#20324a\" font-weight=\"700\" text-anchor=\"start\" >Letzter Hidden State → Ausgabeprojektion → Logits</text>\n<text x=\"258\" y=\"426\" font-size=\"17\" fill=\"#566d80\" font-weight=\"700\" text-anchor=\"start\" >Token</text>\n<text x=\"400\" y=\"426\" font-size=\"17\" fill=\"#566d80\" font-weight=\"700\" text-anchor=\"middle\" >Logit</text>\n<text x=\"457\" y=\"426\" font-size=\"17\" fill=\"#566d80\" font-weight=\"700\" text-anchor=\"start\" >Wahrscheinlichkeit</text>\n<text x=\"258\" y=\"460\" font-size=\"20\" fill=\"#20324a\" font-weight=\"700\" text-anchor=\"start\" >Paris</text>\n<text x=\"400\" y=\"460\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"middle\" >2</text>\n<rect x=\"457\" y=\"444\" width=\"278\" height=\"17\" rx=\"4\" fill=\"#c9e2dc\" stroke=\"none\" />\n<rect x=\"457\" y=\"444\" width=\"184.937\" height=\"17\" rx=\"4\" fill=\"#116958\" stroke=\"none\" id=\"bar0\"/>\n<text x=\"830\" y=\"460\" font-size=\"19\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"end\" id=\"p0\">66,5 %</text>\n<text x=\"258\" y=\"494\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >Lyon</text>\n<text x=\"400\" y=\"494\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"middle\" >1</text>\n<rect x=\"457\" y=\"478\" width=\"278\" height=\"17\" rx=\"4\" fill=\"#c9e2dc\" stroke=\"none\" />\n<rect x=\"457\" y=\"478\" width=\"68.035\" height=\"17\" rx=\"4\" fill=\"#549e90\" stroke=\"none\" id=\"bar1\"/>\n<text x=\"830\" y=\"494\" font-size=\"19\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"end\" id=\"p1\">24,5 %</text>\n<text x=\"258\" y=\"528\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >Berlin</text>\n<text x=\"400\" y=\"528\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"middle\" >0</text>\n<rect x=\"457\" y=\"512\" width=\"278\" height=\"17\" rx=\"4\" fill=\"#c9e2dc\" stroke=\"none\" />\n<rect x=\"457\" y=\"512\" width=\"25.028\" height=\"17\" rx=\"4\" fill=\"#549e90\" stroke=\"none\" id=\"bar2\"/>\n<text x=\"830\" y=\"528\" font-size=\"19\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"end\" id=\"p2\">9,0 %</text>\n</g><g id=\"step5\" class=\"stage\"><rect x=\"32\" y=\"576\" width=\"818\" height=\"68\" rx=\"13\" fill=\"#e4f4ef\" stroke=\"#9cc9bb\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"610\" r=\"20\" fill=\"#116958\"/><text x=\"66\" y=\"617\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >5</text>\n<text x=\"101\" y=\"617\" font-size=\"21\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"start\" >Greedy Decoding</text>\n<text x=\"328\" y=\"618\" font-size=\"23\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >Die Hauptstadt von Frankreich ist <tspan fill=\"#116958\" font-weight=\"700\">Paris</tspan></text>\n</g><g id=\"feedback\"><path d=\"M850 610H891Q908 610 908 593V117Q908 100 891 100H855\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<rect x=\"889\" y=\"229\" width=\"38\" height=\"263\" rx=\"12\" fill=\"#f3f6f9\" stroke=\"none\" />\n<text x=\"0\" y=\"0\" font-size=\"19\" fill=\"#566d80\" font-weight=\"700\" text-anchor=\"middle\" transform=\"translate(915 360) rotate(-90)\">Erweiterter Kontext</text>\n</g><text x=\"32\" y=\"676\" font-size=\"18\" fill=\"#566d80\" font-weight=\"400\" text-anchor=\"start\" >Die Logits sind Beispielwerte. Für das nächste Token beginnt die Rechnung erneut.</text>\n</g></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"960\" height=\"692\" viewBox=\"0 0 960 692\" role=\"img\" aria-labelledby=\"title desc\"><title id=\"title\">How is the next token chosen?</title><desc id=\"desc\">The transformer processes the prompt. Softmax converts three illustrative logits into probabilities. Paris is selected and appended to the context.</desc><defs><marker id=\"arrow\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#566d80\"/></marker></defs><rect width=\"960\" height=\"692\" fill=\"#f3f6f9\"/><g font-family=\"Arial, sans-serif\" fill=\"#20324a\"><text x=\"32\" y=\"43\" font-size=\"30\" fill=\"#20324a\" font-weight=\"700\" text-anchor=\"start\" >How is the next token chosen?</text>\n<text x=\"925\" y=\"41\" font-size=\"18\" fill=\"#566d80\" font-weight=\"400\" text-anchor=\"end\" >Three-candidate example</text>\n<g id=\"step1\" class=\"stage\"><rect x=\"32\" y=\"66\" width=\"818\" height=\"68\" rx=\"13\" fill=\"#e5f0fb\" stroke=\"#a5c5e0\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"100\" r=\"20\" fill=\"#215e98\"/><text x=\"66\" y=\"107\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >1</text>\n<text x=\"101\" y=\"107\" font-size=\"21\" fill=\"#215e98\" font-weight=\"700\" text-anchor=\"start\" >Prompt</text>\n<path d=\"M441 134v21\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<text x=\"328\" y=\"108\" font-size=\"25\" fill=\"#20324a\" font-weight=\"700\" text-anchor=\"start\" >The capital of France is</text>\n</g><g id=\"step2\" class=\"stage\"><rect x=\"32\" y=\"159\" width=\"818\" height=\"68\" rx=\"13\" fill=\"#e5f0fb\" stroke=\"#a5c5e0\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"193\" r=\"20\" fill=\"#215e98\"/><text x=\"66\" y=\"200\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >2</text>\n<text x=\"101\" y=\"200\" font-size=\"21\" fill=\"#215e98\" font-weight=\"700\" text-anchor=\"start\" >Input</text>\n<path d=\"M441 227v21\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<text x=\"328\" y=\"201\" font-size=\"21\" fill=\"#20324a\" font-weight=\"600\" text-anchor=\"start\" >Tokenization  →  token IDs  →  embeddings</text>\n</g><g id=\"step3\" class=\"stage\"><rect x=\"32\" y=\"252\" width=\"818\" height=\"84\" rx=\"13\" fill=\"#fff0dd\" stroke=\"#dfba8e\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"294\" r=\"20\" fill=\"#a54b13\"/><text x=\"66\" y=\"301\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >3</text>\n<text x=\"101\" y=\"301\" font-size=\"21\" fill=\"#a54b13\" font-weight=\"700\" text-anchor=\"start\" >Transformer blocks</text>\n<path d=\"M441 336v21\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<text x=\"328\" y=\"286\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >Attention connects token positions.</text>\n<text x=\"328\" y=\"315\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >The MLP processes each position separately.</text>\n</g><g id=\"step4\" class=\"stage\"><rect x=\"32\" y=\"361\" width=\"818\" height=\"190\" rx=\"13\" fill=\"#e4f4ef\" stroke=\"#9cc9bb\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"456\" r=\"20\" fill=\"#116958\"/><text x=\"66\" y=\"463\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >4</text>\n<text x=\"101\" y=\"463\" font-size=\"21\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"start\" >Softmax</text>\n<path d=\"M441 551v21\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<text x=\"101\" y=\"491\" font-size=\"18\" fill=\"#116958\" font-weight=\"400\" text-anchor=\"start\" id=\"temperature\">T = 1</text>\n<text x=\"258\" y=\"393\" font-size=\"20\" fill=\"#20324a\" font-weight=\"700\" text-anchor=\"start\" >Last hidden state → output projection → logits</text>\n<text x=\"258\" y=\"426\" font-size=\"17\" fill=\"#566d80\" font-weight=\"700\" text-anchor=\"start\" >Token</text>\n<text x=\"400\" y=\"426\" font-size=\"17\" fill=\"#566d80\" font-weight=\"700\" text-anchor=\"middle\" >Logit</text>\n<text x=\"457\" y=\"426\" font-size=\"17\" fill=\"#566d80\" font-weight=\"700\" text-anchor=\"start\" >Probability</text>\n<text x=\"258\" y=\"460\" font-size=\"20\" fill=\"#20324a\" font-weight=\"700\" text-anchor=\"start\" >Paris</text>\n<text x=\"400\" y=\"460\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"middle\" >2</text>\n<rect x=\"457\" y=\"444\" width=\"278\" height=\"17\" rx=\"4\" fill=\"#c9e2dc\" stroke=\"none\" />\n<rect x=\"457\" y=\"444\" width=\"184.937\" height=\"17\" rx=\"4\" fill=\"#116958\" stroke=\"none\" id=\"bar0\"/>\n<text x=\"830\" y=\"460\" font-size=\"19\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"end\" id=\"p0\">66.5%</text>\n<text x=\"258\" y=\"494\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >Lyon</text>\n<text x=\"400\" y=\"494\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"middle\" >1</text>\n<rect x=\"457\" y=\"478\" width=\"278\" height=\"17\" rx=\"4\" fill=\"#c9e2dc\" stroke=\"none\" />\n<rect x=\"457\" y=\"478\" width=\"68.035\" height=\"17\" rx=\"4\" fill=\"#549e90\" stroke=\"none\" id=\"bar1\"/>\n<text x=\"830\" y=\"494\" font-size=\"19\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"end\" id=\"p1\">24.5%</text>\n<text x=\"258\" y=\"528\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >Berlin</text>\n<text x=\"400\" y=\"528\" font-size=\"20\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"middle\" >0</text>\n<rect x=\"457\" y=\"512\" width=\"278\" height=\"17\" rx=\"4\" fill=\"#c9e2dc\" stroke=\"none\" />\n<rect x=\"457\" y=\"512\" width=\"25.028\" height=\"17\" rx=\"4\" fill=\"#549e90\" stroke=\"none\" id=\"bar2\"/>\n<text x=\"830\" y=\"528\" font-size=\"19\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"end\" id=\"p2\">9.0%</text>\n</g><g id=\"step5\" class=\"stage\"><rect x=\"32\" y=\"576\" width=\"818\" height=\"68\" rx=\"13\" fill=\"#e4f4ef\" stroke=\"#9cc9bb\" class=\"frame\"/>\n<circle cx=\"66\" cy=\"610\" r=\"20\" fill=\"#116958\"/><text x=\"66\" y=\"617\" font-size=\"20\" fill=\"white\" font-weight=\"700\" text-anchor=\"middle\" >5</text>\n<text x=\"101\" y=\"617\" font-size=\"21\" fill=\"#116958\" font-weight=\"700\" text-anchor=\"start\" >Greedy decoding</text>\n<text x=\"328\" y=\"618\" font-size=\"23\" fill=\"#20324a\" font-weight=\"400\" text-anchor=\"start\" >The capital of France is <tspan fill=\"#116958\" font-weight=\"700\">Paris</tspan></text>\n</g><g id=\"feedback\"><path d=\"M850 610H891Q908 610 908 593V117Q908 100 891 100H855\" stroke=\"#566d80\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow)\"/>\n<rect x=\"889\" y=\"229\" width=\"38\" height=\"263\" rx=\"12\" fill=\"#f3f6f9\" stroke=\"none\" />\n<text x=\"0\" y=\"0\" font-size=\"19\" fill=\"#566d80\" font-weight=\"700\" text-anchor=\"middle\" transform=\"translate(915 360) rotate(-90)\">Extended context</text>\n</g><text x=\"32\" y=\"676\" font-size=\"18\" fill=\"#566d80\" font-weight=\"400\" text-anchor=\"start\" >The logits are illustrative. The calculation repeats for the next token.</text>\n</g></svg>"];
+const steps=[
+[
+["Der Prompt","Die Eingabe endet mit „ist“. Welches Token könnte folgen? Im Beispiel stehen nur drei Kandidaten zur Wahl."],
+["Vom Text zu Vektoren","Der Tokenizer zerlegt den Text in Tokens und ordnet ihnen IDs zu. Jede ID verweist auf eine Zeile der Embedding-Tabelle."],
+["Kontext verarbeiten","Mit Positionsinformationen und kausaler Attention kann die letzte Position die vorherigen Tokens einbeziehen. Das MLP verarbeitet jede Position einzeln."],
+["Von Logits zu Wahrscheinlichkeiten","Die Ausgabeprojektion bildet den letzten Hidden State auf Logits ab. Im Beispiel sind das 2, 1 und 0. Softmax normiert die Werte exp(Logit / T). Probiere T = 0,5 und T = 2 aus."],
+["Ein Token auswählen","Greedy Decoding wählt „Paris“, weil sein Logit am größten ist. Eine positive Temperatur verändert die Wahrscheinlichkeiten, lässt aber die Reihenfolge unverändert."],
+["Der Kontext wächst","„Paris“ gehört nun zur Eingabe. Das Modell berechnet die Verteilung für das folgende Token neu. Mit KV-Cache kann es die bisherigen Keys und Values wiederverwenden."]
+],[
+["The prompt","The input ends with “is”. Which token could follow? This example limits the choice to three candidates."],
+["From text to vectors","The tokenizer splits the text into tokens and assigns an ID to each. Each ID selects a row in the embedding matrix."],
+["Processing context","With positional information and causal attention, the last position can use earlier tokens. The MLP processes each position separately."],
+["From logits to probabilities","The output projection maps the last hidden state to logits. Here they are 2, 1 and 0. Softmax normalizes the values exp(logit / T). Try T = 0.5 and T = 2."],
+["Choosing a token","Greedy decoding chooses “Paris” because its logit is highest. A positive temperature changes the probabilities while preserving their order."],
+["The context grows","“Paris” is now part of the input. The model calculates a new distribution for the following token. A KV cache lets it reuse earlier keys and values."]
+]];
+const el=id=>document.getElementById(id);
+let en=Number(location.hash==='#en'),step=0,timer=null;
+const tr=(de,eng)=>en?eng:de;
+function updateBars(){
+ const t=Number(el('slider').value),f=v=>v.toFixed(1).replace('.',tr(',','.'));
+ const w=[2,1,0].map(z=>Math.exp((z-2)/t)),total=w.reduce((a,b)=>a+b,0);
+ el('temp').textContent=f(t);
+ el('temperature').textContent='T = '+f(t);
+ w.forEach((v,i)=>{
+  el('bar'+i).setAttribute('width',(278*v/total).toFixed(3));
+  el('p'+i).textContent=f(100*v/total)+tr(' %','%');
+ });
+}
+function render(){
+ el('counter').textContent=tr('SCHRITT ','STEP ')+(step+1)+' / 6';
+ el('heading').textContent=steps[en][step][0];
+ el('descText').textContent=steps[en][step][1];
+ for(let i=0;i<5;i++){
+  const g=el('step'+(i+1));
+  g.classList.toggle('future',i>step);
+  g.classList.toggle('active',i===step);
+ }
+ el('feedback').classList.toggle('future',step<5);
+ el('feedback').classList.toggle('reveal',step===5);
+ el('prev').disabled=step===0;
+ el('next').textContent=step===5?tr('Neustart','Restart'):tr('Weiter →','Next →');
+ el('play').textContent=timer!==null?'Pause':tr('Automatisch abspielen','Play automatically');
+ updateBars();
+}
+function language(){
+ document.documentElement.lang=tr('de','en');
+ el('figure').innerHTML=figures[en];
+ el('chapter').textContent=tr('6.1 · Inferenz','6.1 · Inference');
+ el('lang').textContent=tr('English','Deutsch');
+ el('prev').textContent=tr('← Zurück','← Back');
+ el('label').textContent=tr('Temperatur T','Temperature T');
+ el('hint').textContent=tr('T = 1 entspricht der Abbildung im Buch. Der Regler führt direkt zu Softmax.','T = 1 matches the figure in the book. Moving the slider takes you to softmax.');
+ render();
+}
+function stop(){clearInterval(timer);timer=null}
+function restart(){step=0;el('slider').value='1'}
+el('lang').onclick=()=>{en=1-en;language()};
+el('prev').onclick=()=>{stop();step=Math.max(0,step-1);render()};
+el('next').onclick=()=>{stop();if(step===5)restart();else step++;render()};
+el('slider').oninput=()=>{stop();step=3;render()};
+el('play').onclick=()=>{
+ if(timer!==null)stop();
+ else{
+  if(step===5)restart();
+  timer=setInterval(()=>{step++;if(step===5)stop();render()},5500);
+ }
+ render();
+};
+language();
+</script>
+
+<script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

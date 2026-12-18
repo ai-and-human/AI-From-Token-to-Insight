@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Anhang F</title><style>
+*{box-sizing:border-box}body{margin:0;color:#182838;background:#edf3f8;font:1rem/1.53 system-ui,sans-serif}main{max-width:51rem;margin:auto;padding:clamp(.85rem,4vw,2rem)}header{display:flex;justify-content:space-between;align-items:center;gap:1rem}.kicker{color:#1d5ca6;letter-spacing:.13em;text-transform:uppercase;font-size:.81rem;font-weight:800}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.04}h2{font-size:1.32rem}h1,h2,p{margin:0 0 .65rem}button{font:inherit;font-weight:675;background:white;color:#182838;border:1px solid #6f8796;border-radius:.45rem;min-height:44px;padding:.3rem .75rem;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #9a5700;outline-offset:3px}button[aria-pressed=true]{border:2px solid #176a60;background:#eaf6f3}section,aside{margin-top:1rem;background:white;border:1px solid #bacbd8;border-radius:.75rem;padding:clamp(.65rem,3vw,1.3rem)}nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}.line{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-weight:720}.field{margin:.75rem 0}.bar{height:1.05rem;border:1px solid #acbfd1;background:#f1f5f8;border-radius:.26rem;overflow:hidden}.bar span{display:block;height:100%;background:#1d5ca6}.field:nth-child(2) .bar span{background:#176a60}.field:nth-child(3) .bar span{background:#9a5700}input[type=range]{width:100%;min-height:1.45rem;margin:.28rem 0;accent-color:#1d5ca6}.small{color:#365369;font-size:.94rem}.result{padding:.75rem;border-left:4px solid #176a60;background:#eaf6f3;font-weight:700;white-space:pre-line}.mark{font-weight:750;color:#1d5ca6}.pairbar{display:flex;min-height:1.65rem;overflow:hidden;border-radius:.25rem;outline:1px solid #52677b}.pairbar span{display:block;border-right:1px solid white}.probe{padding:.76rem;border-left:4px solid #1d5ca6;background:#f8fbff;font-weight:700}
+</style></head>
+<body><main><header><p class="kicker" id="mark"></p><button id="lang" type="button" lang="en">English</button></header><h1 id="title"></h1><p id="intro"></p>
+<noscript>JavaScript erforderlich, kein Internetzugang nötig. / JavaScript is required; internet access is not.</noscript>
+<section aria-labelledby="heading"><h2 id="heading"></h2><p id="prompt"></p><div id="rows"><div class="pairbar" id="bar" aria-hidden="true"></div><p class="mark" id="raw"></p></div><nav id="controls"><button id="small" type="button"></button><button id="big" type="button"></button></nav></section>
+<aside aria-labelledby="summary"><h2 id="summary"></h2><p class="result" id="result" role="status" aria-atomic="true"></p><p class="small" id="note"></p></aside>
+</main><script>
+"use strict";
+const el=x=>document.getElementById(x),txt=(x,s)=>el(x).textContent=s;
+let lang=new URLSearchParams(location.search).get('lang')==='en'?1:0;
+function labels(d,ids){
+ document.documentElement.lang=lang?'en':'de';document.title=d.title;el('lang').lang=lang?'de':'en';txt('lang',lang?'Deutsch':'English');
+ for(const k of ids)txt(k,d[k]);
+ el('controls').setAttribute('aria-label',lang?'Experiments':'Versuche');
+}
+const texts=[
+ {mark:'Anhang F · F.4',title:'Pronomen: Was steht im Nenner?',intro:'Zwei fiktive Wahrscheinlichkeitsverteilungen. Wechsle den Fall und beobachte den Unterschied.',heading:'Ein Schritt der Tokenvorhersage',prompt:'Beispielpräfix: The engineer checked the drawing because …',small:'Fall 1: geringe Masse',big:'Fall 2: hohe Masse',summary:'Was die Kennzahlen sagen',note:'Das ist ein einzelner Modellschritt mit fiktiven Zahlen, keine offene Textgenerierung. Andere Token sind erlaubt und werden nicht als null behandelt.'},
+ {mark:'Appendix F · F.4',title:'Pronouns: What is in the denominator?',intro:'Two fictional probability distributions. Switch cases and observe the difference.',heading:'One step of token prediction',prompt:'Example prefix: The engineer checked the drawing because …',small:'Case 1: low mass',big:'Case 2: high mass',summary:'What the numbers mean',note:'This is one hypothetical model step, not open-ended text generation. Other tokens remain possible and are not treated as zero.'}
+];
+let high=false;
+function render(){
+ const d=texts[lang];labels(d,Object.keys(d));
+ const he=high?60:6,she=high?20:2,other=100-he-she,mass=he+she,p=100*he/mass;
+ const labels2=['he','she',lang?'other tokens':'andere Token'],pct=[he,she,other],colors=['#1d5ca6','#176a60','#9a5700'];
+ el('bar').innerHTML=pct.map((x,i)=>'<span style="width:'+x+'%;background:'+colors[i]+'"></span>').join('');
+ txt('raw',pct.map((v,i)=>labels2[i]+': '+v+' %').join(' · '));
+ txt('result',lang?'Share of he among he/she: '+he+' / '+mass+' = '+p+' %\nTotal he/she mass: '+mass+' %':'Anteil he unter he/she: '+he+' / '+mass+' = '+p+' %\nGesamtmasse für he/she: '+mass+' %');
+ el('small').setAttribute('aria-pressed',String(!high));el('big').setAttribute('aria-pressed',String(high));
+}
+el('small').onclick=()=>{high=false;render()};el('big').onclick=()=>{high=true;render()};
+
+el('lang').onclick=()=>{lang=1-lang;render()};render();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D.1 · Spekulatives Dekodieren</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f8;color:#182838;font:1rem/1.53 system-ui,sans-serif}main{max-width:49rem;margin:auto;padding:clamp(.85rem,4vw,2rem)}header{display:flex;justify-content:space-between;align-items:center;gap:1rem}.kicker{color:#1d5ca6;letter-spacing:.13em;text-transform:uppercase;font-size:.81rem;font-weight:800}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.04}h2{font-size:1.32rem}h1,h2,p{margin:0 0 .65rem}button{font:inherit;font-weight:675;background:white;color:#182838;border:1px solid #6f8796;border-radius:.45rem;min-height:44px;padding:.3rem .75rem;cursor:pointer}button:focus-visible{outline:3px solid #9a5700;outline-offset:3px}button[aria-disabled=true]{opacity:.48;cursor:default}#play{background:#173153;color:white}section,aside{margin-top:1rem;background:white;border:1px solid #bacbd8;border-radius:.75rem;padding:clamp(.65rem,3vw,1.3rem)}nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;min-height:4rem;padding:0;list-style:none}.cell{border:2px solid #1d5ca6;border-radius:.4rem;padding:.25rem;text-align:center;overflow-wrap:anywhere}.cell b{display:block;font-size:1.55rem}.ok{border-color:#176a60;background:#ecf5f2}.no{border-color:#9a5700;background:#fff3dd}.drop{border-style:dashed;border-color:#536678}.output{padding:.35rem .7rem;border-left:4px solid #176a60;background:#ecf5f2}.output strong{font:700 1.15rem ui-monospace,monospace}.meter{font-weight:750;color:#1d5ca6}progress{width:100%;height:.65rem;accent-color:#176a60}
+select{display:block;width:100%;margin:.3rem 0 1rem;padding:.65rem;background:white;color:#182838;font:inherit;border:1px solid #6f8796;border-radius:.45rem}.cell{font-size:.87rem}.cell b{font-size:clamp(1rem,4vw,1.4rem)}button:disabled{opacity:.5}#time{font-weight:650;color:#1d5ca6}#desc{min-height:4.6em}#out{font-family:inherit}</style></head><body><main><header><p class="kicker" id="mark"></p><button id="lang" type="button" lang="en">English</button></header><h1 id="title"></h1><p id="intro"></p><noscript>JavaScript erforderlich, kein Internetzugang nötig. / JavaScript is required; internet access is not.</noscript>
+<section aria-labelledby="heading"><label id="scenario" for="case"></label><select id="case"><option id="o0" value="0"></option><option id="o1" value="1" selected></option><option id="o2" value="2"></option><option id="o3" value="3"></option></select><p class="meter" id="count" role="status" aria-atomic="true"></p><progress id="prog"></progress><h2 id="heading"></h2><p id="desc"></p><p id="dlabel"></p><ol class="strip" id="tokens" aria-labelledby="dlabel"></ol><p class="output"><span id="olabel"></span> <strong id="out"></strong></p><p id="time"></p><nav id="controls"><button id="back" type="button"></button><button id="next" type="button"></button><button id="play" type="button"></button><button id="reset" type="button"></button></nav></section><aside><p id="note"></p></aside>
+</main><script>
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v;
+let en=false,step=0,timer=null;
+const tr=(a,b)=>en?b:a;
+function stop(){clearInterval(timer);timer=null}
+function show(){
+ const n=+el('case').value;
+ const prefix=tr('Der Hund','The dog');
+ const goal=tr(['steht','vor','dem','Tor'],['stands','outside','the','gate']);
+ const drafts=tr([['liegt','am','Tor'],['steht','am','Tor'],['steht','vor','einem'],goal.slice(0,3)],[['lies','near','the'],['stands','near','the'],['stands','outside','a'],goal.slice(0,3)]);
+ const draft=drafts[n],names=tr(['Erstes Token','Zweites Token','Drittes Token','Alle passen'],['First token','Second token','Third token','All match']);
+ document.documentElement.lang=en?'en':'de';el('lang').lang=en?'de':'en';put('lang',tr('English','Deutsch'));put('mark',tr('Anhang D · D.1','Appendix D · D.1'));
+ document.title=tr('Welche Token bleiben erhalten?','Which tokens are kept?');put('title',document.title);
+ put('intro',tr('Satzanfang „Der Hund“. Ändern Sie den Entwurf. Das Zielmodell wählt bei gleichem Kontext immer dasselbe nächste Token.','Prompt: “The dog”. Change the draft. The target model always picks the same next token for the same context.'));
+ put('scenario',tr('Erste Abweichung','First mismatch'));names.forEach((v,j)=>put('o'+j,v+' · '+drafts[j].join(' ')));
+ put('count',tr('Schritt ','Step ')+(step+1)+' / 5');el('prog').max=5;el('prog').value=step+1;el('prog').setAttribute('aria-label',el('count').textContent);
+ const title=tr(['Entwurf','Gemeinsame Prüfung','Übereinstimmung',n===3?'Zusätzliches Token':'Korrektur','Zeitvergleich'],['Draft','Joint verification','Matching prefix',n===3?'Bonus token':'Correction','Timing']);
+ const de=['Das Entwurfsmodell schlägt drei Token vor. Noch ist keines davon bestätigt.','Das Zielmodell prüft alle Positionen in einem Durchlauf. Jede Vorhersage berücksichtigt nur den jeweils vorangehenden Text.',n===0?'Schon der erste Vorschlag weicht ab. Kein Token des Entwurfs wird übernommen.':'Bestätigter Anfang: „'+draft.slice(0,n).join(' ')+'“.',n===3?'Alle drei Vorschläge passen. Das Zielmodell ergänzt „Tor“.':'Das Zielmodell wählt „'+goal[n]+'“ statt „'+draft[n]+'“.'+(n<2?' Der verbleibende Entwurf beruht auf dem falschen Kontext.':''),'Die Runde liefert '+(n+1)+' Token. '+(n?'Das spart '+(8*(n+1)-10)+' ms.':'Das kostet 2 ms zusätzlich.')];
+ const eng=['The draft model proposes three tokens. None has been confirmed yet.','The target verifies the positions in one pass. Each prediction uses only its preceding context.',n===0?'The first token differs. No proposals are accepted.':'Accepted prefix: “'+draft.slice(0,n).join(' ')+'”.',n===3?'All proposals match. The target adds “gate”.':'The target chooses “'+goal[n]+'” instead of “'+draft[n]+'”.'+(n<2?' The rest relies on the wrong context.':''),'This round emits '+(n+1)+(n?' tokens, saving '+(8*(n+1)-10)+' ms.':' token, costing 2 ms extra.')];
+ put('heading',title[step]);put('desc',tr(de,eng)[step]);put('dlabel',tr('Vorschläge','Proposals'));
+ const status=tr(['Vorschlag','Übernommen','Abgelehnt','Verworfen'],['Proposed','Accepted','Rejected','Discarded']);
+ el('tokens').innerHTML=draft.map((word,j)=>{const k=step<2?0:j<n?1:step<3?0:j===n?2:3;return '<li class="cell '+['','ok','no','drop'][k]+'"><b>'+word+'</b>'+status[k]+'</li>'}).join('');
+ put('olabel',tr('Bisheriger Text:','Text so far:'));put('out',[prefix,...goal.slice(0,step<2?0:step===2?n:n+1)].join(' '));
+ put('time',step===4?tr('Gewöhnlich: ','Standard: ')+8*(n+1)+' ms · '+tr('Spekulativ: ','Speculative: ')+'2 + 8 = 10 ms':'');
+ put('note',tr('Greedy-Auswahl mit vereinfachten Wort-Token. Die fünf Schritte zeigen eine einzige Runde. Die Zeiten sind Beispielwerte.','Greedy selection using simplified word tokens. The five steps show one round. Timings are illustrative.'));
+ put('back',tr('Zurück','Back'));put('next',tr('Weiter','Next'));put('play',timer?'Pause':tr('Abspielen','Play'));put('reset',tr('Neustart','Reset'));el('back').disabled=step===0;el('next').disabled=step===4;el('controls').setAttribute('aria-label',tr('Steuerung','Controls'));
+}
+function jump(n){stop();step=Math.max(0,Math.min(n,4));show()}
+el('case').onchange=()=>jump(0);el('back').onclick=()=>jump(step-1);el('next').onclick=()=>jump(step+1);el('lang').onclick=()=>{en=!en;show()};el('reset').onclick=()=>jump(0);
+el('play').onclick=()=>{if(timer)stop();else{if(step===4)step=0;timer=setInterval(()=>{if(++step===4)stop();show()},3500)}show()};
+show();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

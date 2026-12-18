@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Thinking</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f8;color:#182838;font:1rem/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:48rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}header{color:#1d5ca6;font-weight:750;letter-spacing:.07em;text-transform:uppercase}h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:.65rem 0}section,button{background:white;border:1px solid #bacbd8;border-radius:.65rem}button{font:inherit;letter-spacing:normal;color:#173153;font-weight:600;cursor:pointer;padding:.48rem .7rem;min-height:44px}button:hover{background:#e2eef9}section{padding:clamp(.7rem,3vw,1.3rem)}p{margin:.65rem 0 1rem}input{width:100%;margin:0;height:32px;accent-color:#1d5ca6}nav{justify-content:flex-start;margin:.75rem 0}button:focus-visible,input:focus-visible{outline:3px solid #9a5700}label{font-weight:600}.track{display:flex;height:1.5rem;border-radius:.3rem;overflow:hidden;background:#dfe6ed;margin:.4rem 0}.blue{background:#1d5ca6}.green{background:#176a60}#status{background:#e7f6ef;color:#135b51;padding:.75rem;border-radius:.4rem;font-weight:650}#status.cut{background:#fff1dd;color:#873e09}#total{font-weight:bold;border-top:1px solid #bacbd8;padding-top:.45rem;margin-top:.4rem}#legend{font-size:.92rem}h2{font-size:1.1rem;margin:1rem 0 .4rem}output{color:#1d5ca6;font-weight:bold}small{display:block;color:#465b71}</style></head>
+<body><main><header><span id="tag"></span><button id="lang">English</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<section>
+<div class="row"><label for="r" id="lr"></label><output id="nr" for="r"></output></div><input type="range" min="0" max="2000" step="50" value="600" id="r">
+<div class="row"><label for="v" id="lv"></label><output id="nv" for="v"></output></div><input type="range" min="10" max="200" step="10" value="40" id="v">
+<div class="row"><label for="l" id="ll"></label><output id="nl" for="l"></output></div><input type="range" min="200" max="2500" step="50" value="1500" id="l">
+<nav><button id="reset"></button><button id="cut"></button><button id="fast"></button></nav>
+<h2 id="budget"></h2>
+<div class="track" aria-hidden="true"><div class="blue" id="reason"></div><div class="green" id="answer"></div></div>
+<div class="row" id="legend"><strong style="color:#1d5ca6" id="blue"></strong><strong style="color:#176a60" id="green"></strong><span id="free"></span></div>
+<p role="status" id="status"></p>
+<div class="row"><span id="wait"></span><b id="tw"></b></div>
+<div class="row"><span id="duration"></span><b id="ta"></b></div>
+<div class="row" id="total"><span id="time"></span><span id="tt"></span></div>
+</section><p><small id="foot"></small></p></main>
+<script>
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
+let en=false;
+const tr=(a,b)=>en?b:a,fmt=v=>v.toLocaleString(en?'en-US':'de-DE',{maximumFractionDigits:2});
+function calc(r,v,l){const a=Math.min(r,l),b=Math.min(200,l-a);return {a,b,left:l-a-b,wait:a/v,answer:b/v,total:(a+b)/v}}
+function show(){
+ document.documentElement.lang=en?'en':'de';$('lang').lang=en?'de':'en';put('lang',tr('English','Deutsch'));put('tag',tr('Anhang D.2','Appendix D.2'));
+ document.title=tr('Wann beginnt die Antwort?','When does the answer begin?');put('title',document.title);
+ put('intro',tr('Die vollständige Antwort benötigt 200 Token. Zwischentoken und Antwort teilen sich ein Ausgabelimit. Was bleibt für die Antwort übrig?','The full answer requires 200 tokens. Reasoning and answer tokens share one output limit. How much room is left for the answer?'));
+ const r=+$('r').value,v=+$('v').value,l=+$('l').value,p=calc(r,v,l);
+ put('lr',tr('Geplante Zwischentoken','Planned reasoning tokens'));put('lv',tr('Dekodierrate','Decoding rate'));put('ll',tr('Gemeinsames Ausgabelimit','Combined output limit'));
+ put('nr',fmt(r));put('nv',fmt(v)+tr(' Token/s',' tokens/s'));put('nl',fmt(l));
+ put('reset',tr('Ausgangswerte','Reset'));put('cut',tr('1.400 Zwischentoken','1,400 reasoning tokens'));put('fast',tr('80 Token/s','80 tokens/s'));
+ put('budget',tr('Aufteilung der ','Allocation of ')+fmt(l)+tr(' Token',' tokens'));
+ $('reason').style.width=100*p.a/l+'%';$('answer').style.width=100*p.b/l+'%';
+ put('blue','Thinking · '+fmt(p.a));put('green',tr('Antwort','Answer')+' · '+fmt(p.b));put('free',tr('Frei','Unused')+' · '+fmt(p.left));
+ $('status').className=p.b===200?'':'cut';put('status',p.b===200?tr('Die vollständige Antwort passt ins Limit.','The full answer fits.'):p.b===0?tr('Das Limit ist erreicht, bevor die Antwort beginnt.','The limit is reached before the answer begins.'):tr('Die Antwort bricht nach '+p.b+' Token ab. Es fehlen '+(200-p.b)+' Token.','The answer stops after '+p.b+' tokens. '+(200-p.b)+' tokens are missing.'));
+ put('wait',p.b?tr('Bis zum Antwortbeginn','Until the answer begins'):tr('Bis zum Abbruch','Until generation stops'));put('duration',tr('Ausgabe der Antwort','Generating the answer'));put('time',tr('Gesamte Dekodierzeit','Total decoding time'));
+ put('tw',fmt(p.a)+' ÷ '+v+' ≈ '+fmt(p.wait)+' s');put('ta',fmt(p.b)+' ÷ '+v+' ≈ '+fmt(p.answer)+' s');put('tt',fmt(p.total)+' s');
+ put('foot',tr('Rechenbeispiel mit konstanter Rate und genügend Kontext. Ladezeit, Eingabeverarbeitung und Steuerzeichen bleiben unberücksichtigt. Die Zahl der Zwischentoken ist eine Annahme für den Versuch.','Illustrative calculation at a constant rate with sufficient context. Loading, prompt processing and control tokens are excluded. The reasoning token count is an assumption.'));
+}
+for(const id of ['r','v','l'])$(id).oninput=show;
+$('lang').onclick=()=>{en=!en;show()};$('reset').onclick=()=>{$('r').value=600;$('v').value=40;$('l').value=1500;show()};$('cut').onclick=()=>{$('r').value=1400;show()};$('fast').onclick=()=>{$('v').value=80;show()};show();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

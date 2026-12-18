@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9.3 · Chunking</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163e59;background:#edf3f7;font:17px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:3vw}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.2;margin:.35em 0}section{background:white;border-radius:20px;padding:clamp(16px,3vw,30px);box-shadow:0 6px 25px #183a5110;margin:18px 0}
+button,select{font:inherit;cursor:pointer;background:white;border:1px solid #9aafbe;border-radius:9px;color:#163e59;padding:7px 12px}button:hover{background:#e8f4fa}button:first-child{background:#125d82;color:white}
+label{flex:1;min-width:212px;font-weight:600}output{float:right;color:#09675e;font-variant-numeric:tabular-nums}input{width:100%;margin:12px 0;accent-color:#087568;cursor:pointer}
+#graphic{margin:15px 0 25px;position:relative;padding:26px 0 0}
+.track{height:39px;background:#eff4f8;border-radius:7px;position:relative;margin:7px 0}
+.bar{height:100%;position:absolute;background:#c8dfef;border-radius:6px;transition:width .18s,left .18s,background .18s}
+.both{background:#087568}.dot{position:absolute;border-radius:50%;width:13px;height:13px;top:50%;border:2px solid white;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #163e5930}
+.a{background:#ad4809}.b{background:#224d9e}.guide{position:absolute;top:22px;bottom:0;border-left:1px dashed #466780;pointer-events:none}
+.tick{position:absolute;top:0;font-size:14px}.legend{display:flex;gap:20px;flex-wrap:wrap;font-weight:600;font-size:16px}.legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:currentColor;margin-right:6px}
+#status{border-left:5px solid #087568;background:#e5f6ef;color:#075c50;padding:12px 16px;font-weight:600}#status.no{background:#fff1df;color:#874205;border-color:#ac520b}
+#ranges{font-size:15px;line-height:1.9;overflow-wrap:anywhere}#ranges span{display:inline-block;margin-right:18px}#ranges strong{color:#087568}#info{font-size:16px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+</style>
+<main><header><b>9.3 &nbsp; / &nbsp; RAG</b><select aria-label="Sprache / Language" id="lang"><option value="de">Deutsch</option><option value="en">English</option></select></header>
+<h1 id="heading"></h1><p id="task"></p>
+<section><div class="row"><label><span id="sizeLabel"></span><output id="sizeOut" for="size"></output><input id="size" type="range" min="40" max="160" value="100"></label>
+<label><span id="overLabel"></span><output id="overOut" for="over"></output><input id="over" type="range" min="0" max="50" value="20"></label></div>
+<nav><button id="play"></button><button id="zero"></button><button id="reset"></button></nav></section>
+<section><div class="legend"><span style="color:#ad4809" id="inst"></span><span style="color:#224d9e" id="pre"></span></div>
+<div id="graphic" aria-hidden="true"></div><div id="status" role="status"></div><p id="info"></p><div id="ranges"></div></section><p id="hint"></p></main>
+<script>
+const $=id=>document.getElementById(id), size=$('size'),over=$('over'),lang=$('lang');
+lang.value=location.hash==='#en'?'en':'de';
+const tr=(de,en)=>lang.value==='en'?en:de;
+let timer=null;
+function chunks(n,o){
+ const rows=[];
+ for(let a=1;a<=260;a+=n-o){
+  let b=Math.min(260,a+n-1);
+  rows.push({a,b,both:a<=98&&b>=105});
+  if(b===260)break;
+ }
+ return rows
+}
+function draw(){
+ const n=+size.value; over.max=Math.floor(n/2);const o=+over.value,rows=chunks(n,o);
+ $('sizeOut').textContent=n; $('overOut').textContent=o;
+ const graph=$('graphic'),pos=x=>100*x/260+'%';
+ while(graph.querySelectorAll('.track').length>rows.length)graph.lastElementChild.remove();
+ if(!graph.children.length)graph.innerHTML='<span class="tick" style="left:0">1</span><span class="tick" style="right:0">260</span>';
+ let ranges='',hits=[];
+ rows.forEach(({a,b,both},j)=>{
+  let row=graph.children[j+2];
+  if(!row){row=document.createElement('div');row.className='track';row.innerHTML='<div class="bar"></div>';graph.append(row)}
+  let bar=row.firstElementChild;bar.className='bar'+(both?' both':'');bar.style.left=pos(a-1);bar.style.width=pos(b-a+1);
+  row.querySelectorAll('.dot').forEach(el=>el.remove());
+  for(const p of [98,105])if(a<=p&&p<=b){let d=document.createElement('span');d.className='dot '+(p===98?'a':'b');d.style.left=pos(p-.5);row.append(d)}
+  let label='Chunk '+(j+1)+' · '+a+'–'+b;
+  if(both)hits.push(label);ranges+='<span>'+(both?'<strong>'+label+'</strong>':label)+'</span>'
+ });
+ $('ranges').innerHTML=ranges;
+ $('status').className=hits.length?'':'no';
+ $('status').textContent=hits.length?tr('Beide Textstellen gemeinsam in ','Both passages together in ')+hits.join(', '):tr('Kein Chunk enthält beide Textstellen.','No chunk contains both passages.');
+ $('info').textContent=tr('Schrittweite','Stride')+' = '+n+' − '+o+' = '+(n-o)+'   ·   '+rows.length+' Chunks   ·   '+(rows.reduce((s,r)=>s+r.b-r.a+1,0)-260)+tr(' zusätzliche Token durch Überlappung',' extra tokens from overlap');
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent=tr('Überlappung animieren','Animate overlap')}
+function update(){
+ stop();document.documentElement.lang=lang.value;
+ const text={heading:['Wann bleibt die Anleitung vollständig?','When does the instruction stay complete?'],task:['Die Anleitung umfasst 260 Token. Verändern Sie die Chunkgröße und die Überlappung. Jeder Balken zeigt einen Chunk.','The manual contains 260 tokens. Change the chunk size and overlap. Each bar represents one chunk.'],sizeLabel:['Chunkgröße in Token','Chunk size in tokens'],overLabel:['Überlappung in Token','Overlap in tokens'],zero:['Ohne Überlappung','No overlap'],reset:['Buchbeispiel','Book example'],inst:['98 · Anweisung','98 · Instruction'],pre:['105 · Voraussetzung','105 · Prerequisite'],hint:['Versuch: Stellen Sie 100 Token ein. Vergleichen Sie 0, 2 und 3 Token Überlappung. Ab wann beginnt der zweite Chunk früh genug? Die Animation erhöht die Überlappung bei fester Chunkgröße bis 20.','Try a chunk size of 100 tokens. Compare overlaps of 0, 2 and 3 tokens. When does the second chunk start early enough? The animation increases the overlap to 20 while keeping the chunk size fixed.']};
+ for(const [id,pair] of Object.entries(text))$(id).textContent=tr(...pair);draw()
+}
+lang.onchange=()=>{location.hash=lang.value;update()};
+size.oninput=over.oninput=()=>{stop();draw()};
+$('zero').onclick=()=>{stop();over.value=0;draw()};
+$('reset').onclick=()=>{stop();size.value=100;over.value=20;draw()};
+$('play').onclick=()=>{if(timer!==null){stop();return}over.value=0;draw();$('play').textContent=tr('Anhalten','Pause');timer=setInterval(()=>{over.value=+over.value+1;draw();if(+over.value>=20)stop()},450)};
+update();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

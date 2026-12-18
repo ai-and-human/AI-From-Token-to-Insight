@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Was bleibt vom ersten Signal?</title>
+<style>
+:root {color-scheme:light;--ink:#172e42;--blue:#245895;--teal:#086654;--orange:#864509;--paper:#f4f7fa}
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(12px,4vw,36px);max-width:57rem;color:var(--ink);font:1rem/1.5 system-ui,sans-serif;background:var(--paper)}
+h1{line-height:1.15;margin:.25rem 0 1rem} .eyebrow{font-weight:bold;letter-spacing:.06em;color:var(--blue)}.graphic{border:1px solid #aebccd;border-radius:12px;background:white;overflow:hidden}
+@media(max-width:620px){.graphic{overflow-x:auto}svg{min-width:610px}}svg{display:block;width:100%;height:auto}svg text{font-family:system-ui,sans-serif;fill:var(--ink)}svg .code{font-family:ui-monospace,monospace} svg .bold{font-weight:bold}svg .sub{font-size:16px}
+.controls{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}button{background:white;border:1px solid #8296a8;border-radius:.5rem;color:var(--ink);padding:.5rem .75rem;min-height:44px;font:inherit;font-weight:650}button[aria-pressed=true]{background:#e2eefb}button:disabled{opacity:.55}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9a570f;outline-offset:3px}
+#progress{color:var(--blue);font-weight:bold}#step-title{margin:.1rem 0}#explanation{margin:.25rem 0 1rem}#numbers{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-left:4px solid var(--teal);padding:.7rem;max-width:100%;font-size:.92rem}label{font-weight:650}select{font:inherit;margin:.2rem .4rem;padding:.4rem}summary{cursor:pointer;font-weight:600}.hint{font-size:.9rem}
+</style></head>
+<body><main data-kind="rnn"><button id="lang" type="button" aria-label="Switch to English" style="float:right;margin-left:10px">EN</button><div class="eyebrow">ANHANG B · B.5</div><h1>Was bleibt vom ersten Signal?</h1><p>Ein Impuls, dann fünf Nullen. Der Pfeil zeigt den aktuellen Zeitschritt. Wechsle auch am Ende zwischen den Einstellungen, um jeweils ein Tor zu verändern.</p><label>Tore <select id="mode" style="font:inherit;padding:.35rem;margin-bottom:.8rem;max-width:100%"><option value="base">Wie im Buch (f = 0,9 und z = 0,8)</option><option value="forget">Nur LSTM ändern (f = 0,2)</option><option value="update">Nur GRU ändern (z = 0,2)</option></select></label>
+
+<div class="graphic"><svg id="figure" viewBox="0 0 750 386" role="img" aria-labelledby="visual-title"><title id="visual-title"></title><g id="drawing"></g></svg></div>
+<div class="controls" aria-label="Schrittsteuerung"><button id="back" type="button">Zurück</button><button id="next" type="button">Weiter</button><button id="play" type="button" aria-pressed="false">Abspielen</button><button id="reset" type="button">Neustart</button></div>
+<section aria-live="polite" aria-atomic="true"><div id="progress"></div><h2 id="step-title"></h2><p id="explanation"></p><pre id="numbers"></pre></section>
+<p class="hint">Mit Tab und Eingabe sind alle Schaltflächen bedienbar. Links und rechts wechseln den Schritt, wenn kein Steuerelement ausgewählt ist. Beim Abspielen bewegt sich nichts gleitend; die Darstellung wechselt schrittweise.</p>
+<details><summary>Wie liest man die Zahlen?</summary><p>Beim LSTM ist c der Zellzustand und h der nach außen gegebene Zustand. Das Eingabetor i = 0,8 und das Ausgabetor o = 0,9 bleiben konstant. Bei der GRU ergibt sich der Faktor 0,25 aus dem Rücksetztor r = 0,5 und dem Gewicht 0,5. Alle Zahlen sind Lehrwerte. Die Rechnung verwendet ungerundete Zwischenwerte.</p></details>
+<noscript><p>Für die Schrittsteuerung muss JavaScript eingeschaltet sein. Die Datei benötigt keinen Internetzugang.</p></noscript>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id);
+let step=0,timer=null;
+let english=false;
+const tr=(de,en)=>english?en:de;
+const phrases={
+ "ANHANG B · B.5": "APPENDIX B · B.5",
+ "Zurück": "Back",
+ "Weiter": "Next",
+ "Abspielen": "Play",
+ "Neustart": "Restart",
+ "Mit Tab und Eingabe sind alle Schaltflächen bedienbar. Links und rechts wechseln den Schritt, wenn kein Steuerelement ausgewählt ist. Beim Abspielen bewegt sich nichts gleitend; die Darstellung wechselt schrittweise.": "Use Tab and Enter to operate the controls. When no control has focus, use the left and right arrow keys to step through the animation. Playback advances one step at a time.",
+ "Für die Schrittsteuerung muss JavaScript eingeschaltet sein. Die Datei benötigt keinen Internetzugang.": "Enable JavaScript to step through the animation. No internet connection is required.",
+ "Was bleibt vom ersten Signal?": "What remains of the first signal?",
+ "Ein Impuls, dann fünf Nullen. Der Pfeil zeigt den aktuellen Zeitschritt. Wechsle auch am Ende zwischen den Einstellungen, um jeweils ein Tor zu verändern.": "One pulse followed by five zeros. The arrow marks the current step. Switch settings at any step to change one gate at a time.",
+ "Tore": "Gates",
+ "Wie im Buch (f = 0,9 und z = 0,8)": "Book example (f = 0.9 and z = 0.8)",
+ "Nur LSTM ändern (f = 0,2)": "Change LSTM only (f = 0.2)",
+ "Nur GRU ändern (z = 0,2)": "Change GRU only (z = 0.2)",
+ "Wie liest man die Zahlen?": "How to read the values",
+ "Beim LSTM ist c der Zellzustand und h der nach außen gegebene Zustand. Das Eingabetor i = 0,8 und das Ausgabetor o = 0,9 bleiben konstant. Bei der GRU ergibt sich der Faktor 0,25 aus dem Rücksetztor r = 0,5 und dem Gewicht 0,5. Alle Zahlen sind Lehrwerte. Die Rechnung verwendet ungerundete Zwischenwerte.": "In the LSTM, c is the cell state and h is the exposed state. The input gate i = 0.8 and output gate o = 0.9 stay fixed. In the GRU the reset gate 0.5 times the weight 0.5 gives 0.25. These illustrative calculations use unrounded intermediate values."
+};
+const labels=[];
+function remember(node){
+ if(node.nodeType===3){
+   const key=node.nodeValue.trim();
+   if(Object.hasOwn(phrases,key))labels.push([node,node.nodeValue,node.nodeValue.replace(key,phrases[key])]);
+ }else if(node.nodeName!=="SCRIPT")for(const child of node.childNodes||[])remember(child);
+}
+remember(document.body);
+$("lang").onclick=()=>{
+ stop(); english=!english;
+ for(const [node,de,en] of labels)node.nodeValue=tr(de,en);
+ document.title=tr("Was bleibt vom ersten Signal?","What remains of the first signal?");
+ if(document.documentElement)document.documentElement.lang=tr("de","en");
+ $("lang").textContent=tr("EN","DE");
+ $("lang").setAttribute("aria-label",tr("Switch to English","Auf Deutsch umschalten"));
+ $("play").textContent=tr("Abspielen","Play");
+ if(document.querySelector)document.querySelector(".controls").setAttribute("aria-label",tr("Schrittsteuerung","Step controls"));
+ render();
+};
+const rounded = (x,k=3)=> Number(x).toLocaleString(english?'en-US':'de-DE',{minimumFractionDigits:k,maximumFractionDigits:k});
+const colors={blue:"#245895",teal:"#086654",orange:"#864509",muted:"#697d90",blueBg:"#e5effb",tealBg:"#e2f1e9",orangeBg:"#fbefdc",grayBg:"#eef3f6"};
+function el(name,attrs={},txt){const n=document.createElementNS("http://www.w3.org/2000/svg",name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==undefined)n.textContent=txt;$("drawing").append(n);return n;}
+function txt(x,y,str,size=18,cla="",anchor="start"){return el("text",{x,y,"font-size":size,class:cla,"text-anchor":anchor},str);}
+function rect(x,y,width,height,fill,stroke="none",rx=8){ el("rect",{x,y,width,height,fill,stroke,rx,"stroke-width":2});}
+function line(x1,y1,x2,y2,stroke=colors.muted,dash=""){el("line",{x1,y1,x2,y2,stroke,"stroke-width":2,"stroke-dasharray":dash});}
+function arrow(x1,y1,x2,y2,color=colors.muted){line(x1,y1,x2,y2,color);const a=Math.atan2(y2-y1,x2-x1);for(const q of [-.5,.5])line(x2,y2,x2-10*Math.cos(a+q),y2-10*Math.sin(a+q),color);}
+
+const fmt=v=>english?v.toFixed(3):v.toFixed(3).replace(".",",");
+function trace(){
+ const f=$("mode").value==="forget" ? .2 : .9,z=$("mode").value==="update" ? .2 : .8;
+ let h=0,c=0,g=0;
+ return [1,0,0,0,0,0].map((x,i)=>{
+ const oldH=h,oldC=c,oldG=g;
+ h=Math.tanh(x+.5*h);
+ c=f*c+.8*Math.tanh(x);
+ const candidate=Math.tanh(x+.25*g);
+ g=z*g+(1-z)*candidate;
+ return {i,x,f,z,oldH,oldC,oldG,h,c,l:.9*Math.tanh(c),g,candidate};
+ });
+}
+function stagesNow(){
+ return trace().map(({i,x,f,z,oldH,oldC,oldG,h,c,l,g,candidate})=>[
+ tr("Schritt ","Step ")+(i+1)+(i===0?tr(" – der Impuls"," – the pulse"):tr(" – Eingabe null"," – zero input")),
+ i===0?tr("Alle Zustände starten bei null. Die Eingabe 1 wirkt in allen drei Netzen.","All states start at zero. The input 1 affects all three networks."):i===5&&f===.2?tr("Der Zellzustand ist noch positiv (etwa 0,000195). Auf drei Nachkommastellen gerundet erscheint er als 0,000.","The cell state is still positive (about 0.000195). It rounds to 0.000 at three decimal places."):i===5?tr("Fünf Schritte nach dem Impuls: Ändere oben ein Tor und vergleiche die Zeilen an derselben Position.","Five steps after the pulse, change a gate above and compare the rows at the same position."):tr("Der neue Zustand hängt vom vorherigen ab. Folge dem Pfeil und vergleiche die Werte mit der Spalte links.","The new state depends on the previous one. Compare this column with the one to its left."),
+ ["RNN    h = tanh("+x+tr(" + 0,5 · "," + 0.5 · ")+fmt(oldH)+") ≈ "+fmt(h),
+ "LSTM   c = "+fmt(f)+" · "+fmt(oldC)+tr(" + 0,8 · tanh("," + 0.8 · tanh(")+x+") ≈ "+fmt(c),
+ tr("       h = 0,9 · tanh(","       h = 0.9 · tanh(")+fmt(c)+") ≈ "+fmt(l),
+ tr("GRU    Kandidat = tanh(","GRU    Candidate = tanh(")+x+tr(" + 0,25 · "," + 0.25 · ")+fmt(oldG)+") ≈ "+fmt(candidate),
+ "       h = "+fmt(z)+" · "+fmt(oldG)+" + "+fmt(1-z)+" · "+fmt(candidate)+" ≈ "+fmt(g)].join("\n")
+ ]);
+}
+function draw(i,full=false){
+ const rows=trace(),{f,z}=rows[0];
+ function label(x,y,t,col="#172e42",size=18,anchor="middle"){
+ el("text",{x,y,"font-size":size,"font-weight":600,"text-anchor":anchor,style:"fill:"+col},t);}
+ label(14,32,tr("Schritt t","Step t"),"#172e42",18,"start");
+ const sets=[[tr("Eingabe x","Input x"),"x","#344e63"],["RNN   h","h","#245895"],["LSTM   c","c","#006656"],["LSTM   h","l","#006656"],["GRU   h","g","#904308"]];
+ sets.forEach(([name,key,col],j)=>{
+ const y=70+j*60;
+ label(14,y+4,name,col,18,"start");
+ rows.forEach((v,k)=>{
+ const x=135+k*102;
+ if(j===0)label(x+45,32,String(k+1));
+ rect(x,y-23,90,44,"#f2f5f8","none",5);
+ if(k>i&&j!==0)return;
+ label(x+45,y+3,j?fmt(v[key]):String(v.x),col,18);
+ if(j)rect(x+5,y+10,80*v[key],6,col,"none",2);
+ });
+ });
+ if(!full)el("path",{d:"M"+(180+102*i)+" 44 l-7 -8 h14Z",fill:"#a02b51"});
+ label(372,367,"LSTM: f = "+fmt(f)+"      ·      GRU: z = "+fmt(z)+tr("      ·      Balken von 0 bis 1","      ·      Bars from 0 to 1"),"#324b5f",17);
+}
+function render(){
+  const stages=stagesNow();
+  step=Math.min(step,stages.length-1);
+  const [title,desc,nums]=stages[step];
+  $("drawing").replaceChildren();
+  $("visual-title").textContent=title+" – "+desc;
+  draw(step);
+  $("progress").textContent=tr("Schritt ","Step ")+(step+1)+tr(" von "," of ")+stages.length;
+  $("step-title").textContent=title;
+  $("explanation").textContent=desc;
+  $("numbers").textContent=nums;
+  $("back").disabled=step===0;
+  $("next").disabled=step===stages.length-1;
+}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textContent=tr("Abspielen","Play");$("play").setAttribute("aria-pressed","false");}
+function move(amount){step=Math.max(0,Math.min(stagesNow().length-1,step+amount));render();}
+function restart(){stop();step=0;render();}
+$("back").onclick=()=>{stop();move(-1);};
+$("next").onclick=()=>{stop();move(1);};
+$("reset").onclick=restart;
+$("play").onclick=()=>{
+ if(timer!==null){stop();return;}
+ if(step===stagesNow().length-1){step=0;render();}
+ $("play").textContent="Pause";$("play").setAttribute("aria-pressed","true");
+ timer=setInterval(()=>{move(1);if(step===stagesNow().length-1)stop();},3200);
+};
+document.addEventListener("keydown",ev=>{
+ if(ev.target!==document.body || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey)return;
+ if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();stop();move(ev.key==="ArrowLeft"?-1:1);}
+});
+$("mode").onchange=()=>{stop();render();};
+render();
+</script><script>
+(()=>{const requested=new URLSearchParams(location.search).get('lang');
+const control=document.getElementById('lang')||document.getElementById('language');
+if(requested==='en' && control && document.documentElement.lang!=='en'){
+ if(control.tagName==='SELECT'){control.value='en';control.dispatchEvent(new Event('change'))}
+ else control.click();
+}
+})();
+</script></body></html>

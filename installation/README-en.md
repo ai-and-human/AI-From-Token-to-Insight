@@ -8,7 +8,7 @@ The installation runs without administrator privileges in a dedicated Python 3.1
 
 Neither Git nor GitHub Desktop is required. Download the entire project so that the notebooks and installation files are available.
 
-1. Open the [textbook's GitHub project page](https://github.com/ai-and-human/AI-From-Token-to-Insight). No GitHub account is required.
+1. Open the [textbook's GitHub project page](https://github.com/ai-and-human/AI-From-Token-to-Insight).
 2. Select the green **Code** button and **Download ZIP**.
 3. Extract the entire ZIP archive (on Windows, for example, select **Extract All…**).
 4. Open the extracted folder, `AI-From-Token-to-Insight-main`. Keep the `installation` and `notebooks` directory structure intact.
@@ -61,11 +61,9 @@ The basic libraries are included in the automatic installation. The package list
 
 To install a missing library, select your Python kernel, insert a code cell, enter the chapter's `%pip install ...` command, and run it with **Shift+Enter**. Restart the kernel if prompted. Optional model downloads and external services are not run automatically.
 
-<a id="installing-pip"></a>
-
 ### Installing pip in an existing environment
 
-**Correction, December 14, 2026:** The installation scripts now include `pip` through the shared `requirements.txt`. Older Python environments created with uv may lack pip, causing the notebook command `%pip` to report “No module named pip”.
+The installers now include the `pip` package through the shared `requirements.txt`. Older Python environments created with uv may lack pip, causing the notebook command `%pip` to report “No module named pip”.
 
 If this happens, run a new code cell in the open notebook with the intended Python kernel:
 
@@ -79,7 +77,7 @@ subprocess.run(
 )
 ```
 
-Run `%pip --version` in another cell to verify that pip is available. You do not need to reinstall the environment. If uv cannot be found, check its search path (PATH) and restart JupyterLab.
+Run `%pip --version` in another code cell to verify that pip is available. You can then use the chapter-specific installation commands as usual without recreating the Python environment. If uv cannot be found, check the uv search path (PATH) and restart JupyterLab.
 
 ### Stopping JupyterLab
 
